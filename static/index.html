@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeCourt · Multi-Agent AI Code Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9e9ea;--ink:#141414;--mute:#6c6c71;--line:#d2d2d6;--card:#f6f6f7;--acc:#e8541e;--ok:#1f7a4d;--warn:#b36200;--crit:#c0262d;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{--dim:1;background-color:var(--bg);background-image:radial-gradient(70vmax 50vmax at 6% 88%,rgba(232,84,30,.10),transparent 65%);background-attachment:fixed;color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,footer{position:relative;z-index:1}.wrap{max-width:1280px;margin:0 auto;padding:0 40px}
+section{padding:120px 0}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:80px 0 120px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}.meta span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 14px;background:rgba(255,255,255,.55)}
+.mega{font-size:clamp(70px,15vw,230px);line-height:.84;letter-spacing:-.055em;font-weight:800}
+.lead{max-width:560px;font-size:clamp(17px,1.6vw,21px);color:#3a3a3e;margin:32px 0}
+.cta{display:inline-flex;align-self:flex-start;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:16px 30px;font-weight:600;transition:.25s}.cta:hover{background:var(--acc);transform:translateY(-2px)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--dim);background-image:radial-gradient(rgba(20,20,20,.17) 1px,transparent 1.3px);background-size:30px 30px;-webkit-mask-image:radial-gradient(ellipse 62% 72% at 24% 56%,#000,transparent);mask-image:radial-gradient(ellipse 62% 72% at 24% 56%,#000,transparent)}
+#bgcode{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 42%,transparent 68%);mask-image:linear-gradient(90deg,#000 0,#000 42%,transparent 68%);transition:transform .6s ease-out}
+.ct{position:absolute;font:500 13px var(--mono);color:#141414;opacity:.15;white-space:nowrap;animation:bob var(--s,20s) ease-in-out infinite alternate}
+@keyframes bob{from{transform:translate(0,0)}to{transform:translate(18px,-44px)}}
+.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:flex;gap:6px;align-items:center;background:rgba(24,24,26,.93);backdrop-filter:blur(14px);border-radius:18px;padding:8px;max-width:calc(100vw - 20px);overflow-x:auto}
+.dock .lg{font-weight:800;color:#fff;font-size:20px;padding:4px 16px}
+.dock a{color:#c9c9ce;text-decoration:none;font-size:13.5px;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.12);white-space:nowrap;transition:.2s}
+.dock a:hover,.dock a.on{background:rgba(255,255,255,.14);color:#fff}.dock a.go{background:#efefef;color:var(--ink);font-weight:600;border-color:transparent}
+.kicker{font-size:13px;color:var(--mute);letter-spacing:.09em;text-transform:uppercase;margin-bottom:20px}
+.h2{font-size:clamp(38px,6.2vw,94px);line-height:.95;letter-spacing:-.045em;font-weight:800;max-width:1050px}
+.p{max-width:640px;font-size:18px;color:#3a3a3e;margin-top:28px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:70px}
+.stat{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:22px;padding:30px;backdrop-filter:blur(6px)}
+.stat b{display:block;font-size:56px;letter-spacing:-.04em;line-height:1;margin-bottom:14px}.stat span{color:#45454a}
+.pstep{display:grid;grid-template-columns:170px 1fr 1.1fr;gap:30px;align-items:baseline;border-top:1px solid #bdbdc2;padding:34px 0}
+.pstep:last-child{border-bottom:1px solid #bdbdc2}.pstep .no{font-size:70px;font-weight:800;letter-spacing:-.05em;line-height:1;color:#b9b9bf}
+.pstep h3{font-size:30px;letter-spacing:-.03em}.pstep p{color:#45454a}
+.pgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:60px}
+.pc{grid-column:span 2;background:var(--ink);color:#f2f2f2;border-radius:24px;padding:30px;min-height:290px;display:flex;flex-direction:column;justify-content:space-between;transition:.35s}
+.pc:hover{transform:translateY(-6px);background:#202023}.pc:nth-child(4),.pc:nth-child(5){grid-column:span 3}
+.pc small{color:#9a9aa1;letter-spacing:.08em;text-transform:uppercase;font-size:12px}.pc h3{font-size:42px;letter-spacing:-.04em;margin:6px 0 10px}
+.pc p{color:#b5b5bb;font-size:14.5px}.pc em{font-style:normal;color:var(--acc);font-weight:600}
+#demo{padding-top:100px}.dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.shell{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:20px;box-shadow:0 40px 90px rgba(0,0,0,.09)}
+.phases{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:60px}
+.ph{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:26px;padding:34px}.ph.dark{background:var(--ink);color:#f2f2f2;border-color:var(--ink)}
+.ph h3{font-size:34px;letter-spacing:-.035em;margin:6px 0 16px}.ph ul{list-style:none;display:flex;flex-direction:column;gap:11px}
+.ph li{padding-top:11px;border-top:1px solid rgba(128,128,134,.35);font-size:15px}.ph.dark li{color:#d7d7db}.ph li b{display:block}
+.ph small{letter-spacing:.09em;text-transform:uppercase;font-size:12px;color:var(--mute)}
+footer{padding:80px 0 130px}.big{font-size:clamp(60px,13vw,200px);font-weight:800;letter-spacing:-.055em;line-height:.85}
+.foot2{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:40px;color:var(--mute);font-size:14px}.foot2 a{color:var(--ink)}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:60px}
+.fc{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:24px;padding:30px;min-height:230px;transition:.3s}
+.fc:hover{transform:translateY(-5px);background:#fff}.fn{font:600 13px var(--mono);color:var(--acc)}
+.fc h3{font-size:25px;letter-spacing:-.03em;margin:34px 0 10px}.fc p{color:#45454a}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.tile{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.tile b{display:block;font-size:34px;letter-spacing:-.03em;line-height:1.15}.tile span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.hwrap{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:auto;margin-top:30px}
+.ht{width:100%;border-collapse:collapse;font-size:14px}.ht th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);padding:14px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ht td{padding:13px 18px;border-bottom:1px solid #f0f0f2;white-space:nowrap}.ht tr:last-child td{border-bottom:0}.ht tr:hover td{background:#fafafb}
+#hist .hint{margin:30px 0}
+@media(max-width:900px){.fgrid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
+/* ---- review tool ---- */
+.status{display:flex;align-items:center;gap:8px;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 15px}
+.dot{width:9px;height:9px;border-radius:50%;background:#aaa}.dot.ok{background:#22a06b}.dot.bad{background:var(--crit)}
+.team{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+.agent{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 15px}.agent b{font-size:14px}
+.agent .role{font-size:12px;color:var(--mute);margin:1px 0 7px}.agent .st{font-size:12px;color:var(--mute)}
+.agent .st.work{color:var(--acc);font-weight:600}.agent .st.done{color:var(--ink);font-weight:600}
+.agent .md{font:11px var(--mono);color:#a0a0a6;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 14px;margin-bottom:12px;overflow-x:auto}
+.step{flex:1;min-width:130px;display:flex;align-items:center;gap:9px}
+.step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#ececee;color:var(--mute);flex:none}
+.step b{display:block;font-size:13px;color:var(--mute)}.step small{display:block;font-size:11px;color:#a0a0a6}
+.step.active .n{background:var(--acc);color:#fff}.step.active b,.step.done b{color:var(--ink)}.step.done .n{background:var(--ink);color:#fff}
+#timer{font:600 13px var(--mono);color:var(--mute);padding-left:12px;border-left:1px solid var(--line);white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;height:740px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card>.head{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border-bottom:1px solid var(--line);font-weight:600;gap:8px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;transition:.2s}
+button:hover{border-color:var(--ink)}button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}button.primary:hover{background:var(--acc);border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:not-allowed}
+#editor{flex:1;min-height:0;resize:none;border:0;outline:0;font:13px/1.65 var(--mono);padding:14px 16px;color:var(--ink);tab-size:4;background:#fff}
+#codeview{flex:1;min-height:0;overflow:auto;padding:8px 0;font:13px/1.65 var(--mono)}
+.ln{display:flex;padding:0 12px;border-left:3px solid transparent}.ln .no{width:30px;color:#a8a8ae;text-align:right;margin-right:12px;flex:none;user-select:none}
+.ln .src{white-space:pre;flex:1}.ln .cnt{font:600 11px var(--sans);border-radius:999px;padding:0 7px;margin-left:8px;align-self:center;background:var(--ink);color:#fff}
+.ln.s3{background:#ececee;border-left-color:var(--ink)}.ln.s2{background:#f3f3f4;border-left-color:#8a8a90}.ln.s1{border-left-color:#c9c9ce}
+.ln.flash{outline:2px solid var(--acc);outline-offset:-2px}
+.foot{display:flex;gap:8px;padding:11px 14px;border-top:1px solid var(--line);align-items:center}.foot .primary{flex:1;padding:12px;font-size:14px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tab{flex:1;border:0;border-radius:0;background:none;padding:13px 8px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+.tab.on{color:var(--ink);border-bottom-color:var(--acc);background:none}.tab:disabled{opacity:.4}.tab small{font-weight:500;margin-left:4px}
+.pane{flex:1;min-height:0;overflow:auto;padding:16px}.pane[hidden]{display:none}
+.hint{color:var(--mute);text-align:center;margin-top:60px;line-height:1.8}
+.stage{margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);font-weight:700;font-size:13px}.stage:first-child{margin-top:0}.stage small{font-weight:400;color:var(--mute);margin-left:6px}
+.cm{padding:10px 0;border-bottom:1px solid #f0f0f2}.cm .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:3px}.cm .who{font-weight:700;font-size:13px}.cm p{font-size:13.5px}
+.tag{font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em;background:#ececee;color:var(--mute);border:1px solid transparent}
+.tag.critical{background:var(--ink);color:#fff}.tag.warning{background:none;border-color:var(--ink);color:var(--ink)}.tag.suggestion{background:#e4e4e7;color:#55555a}
+.tag.agree{background:#e3efe8;color:var(--ok)}.tag.rebut{background:#fbe9e1;color:var(--acc)}
+.lnk{font:12px var(--mono);color:var(--acc);background:none;border:0;padding:0;border-radius:0}.lnk:hover{text-decoration:underline;border:0}
+.note{font-size:13px;color:var(--mute);background:#f6f6f7;border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin-bottom:8px}
+.note.err{color:var(--crit);background:#fbeaea;border-color:#efc3c5}
+details.note summary{cursor:pointer;font-weight:600;color:var(--ink)}details.note div{margin-top:6px;font:12px var(--mono);line-height:1.6}
+.vhead{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.score{text-align:center;min-width:96px}.score b{font-size:54px;line-height:1;letter-spacing:-.04em}.score span{display:block;font-size:11px;color:var(--mute)}
+.merge{display:inline-block;font-weight:700;font-size:13px;padding:4px 13px;border-radius:999px;margin-bottom:6px;border:1px solid var(--ink)}
+.merge.block{background:var(--ink);color:#fff}.merge.request_changes{border-color:var(--acc);color:var(--acc)}.merge.approve,.merge.approve_with_suggestions{border-color:var(--ok);color:var(--ok)}
+.vsum{font-size:13.5px}.acts{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+.pane h3{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:18px 0 9px}
+.issue{border:1px solid var(--line);border-left:4px solid var(--c,#c9c9ce);border-radius:10px;padding:10px 13px;margin-bottom:8px}
+.issue.critical{--c:var(--ink)}.issue.warning{--c:#8a8a90}
+.issue h4{font-size:13.5px;margin-bottom:2px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}.issue p{font-size:13px;color:#45454a}
+.issue .fix{font:12px var(--mono);background:#f4f4f6;border-radius:6px;padding:6px 9px;margin-top:6px;white-space:pre-wrap}.issue .by{font-size:11.5px;color:var(--mute);margin-top:4px}
+.dis{font-size:13px;padding:8px 12px;border-left:3px solid var(--acc);background:#f8f8f9;border-radius:0 8px 8px 0;margin-bottom:6px}
+.vbox{border:1px solid var(--line);border-left:4px solid var(--mute);border-radius:10px;padding:10px 13px;margin-bottom:10px;font-size:13px;background:#fff}
+.vbox.vs-passed{border-left-color:var(--ok)}.vbox.vs-failed{border-left-color:var(--crit)}.vbox.vs-partial{border-left-color:var(--warn)}
+.vchecks{margin-top:6px;color:var(--mute);font-size:12.5px;line-height:1.6}
+.fview{font:12px/1.6 var(--mono);overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fbfbfc;padding:6px 0;max-height:520px;min-height:200px}
+.fview.clean{white-space:pre;padding:10px 14px}.dl{display:flex;padding:0 12px;white-space:pre}.dl .sg{width:16px;flex:none;color:var(--mute)}
+.dl.add{background:#e4f4ea}.dl.add .sg{color:var(--ok)}.dl.del{background:#fbeaea;color:#8a2332}.dl.del .sg{color:var(--crit)}
+@media(max-width:900px){.wrap{padding:0 20px}section{padding:80px 0}.stats,.phases{grid-template-columns:1fr}.pstep{grid-template-columns:1fr;gap:8px}.pgrid{grid-template-columns:1fr}.pc,.pc:nth-child(4),.pc:nth-child(5){grid-column:auto}.team{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr;height:auto}.card{min-height:560px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* ---- Phase 2: decision report, GitHub, platform ---- */
+.rtiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}.rt{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff}.rt b{display:block;font-size:24px;line-height:1.1}.rt span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.dec{font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em;border:1px solid transparent;white-space:nowrap}
+.dec.accepted{background:#e3efe8;color:var(--ok)}.dec.rejected{background:#fbe9e1;color:var(--acc)}.dec.merged{background:#e8e8f4;color:#4b4b8f}.dec.uncertain{background:#fff3d6;color:var(--warn)}
+.fd{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;background:#fff}.fd .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:3px}.fd p{font-size:13px}
+.fd .why{font-size:12.5px;color:#45454a;margin-top:5px;padding-left:10px;border-left:3px solid var(--line)}.fd .ev{font:11.5px var(--mono);color:var(--mute);margin-top:4px}.fd .op{font-size:12px;margin-top:5px;color:#55555a}
+.fd.accepted{border-left:4px solid var(--ok)}.fd.rejected{border-left:4px solid var(--acc)}.fd.merged{border-left:4px solid #4b4b8f}.fd.uncertain{border-left:4px solid var(--warn)}
+.fbox{border:1px solid var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#fff}.fbox .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.vchip{font-weight:700;font-size:12.5px;padding:3px 12px;border-radius:999px;border:1px solid var(--mute);color:var(--mute)}.vchip.passed{border-color:var(--ok);color:var(--ok)}.vchip.partial{border-color:var(--warn);color:var(--warn)}.vchip.failed{border-color:var(--crit);color:var(--crit)}
+.fine{font-size:12px;color:var(--mute);line-height:1.5}.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.gh{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;min-height:420px}.gh .card{padding:16px;gap:10px;overflow:auto}.gh input{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;background:#fff}
+.gh input[type=checkbox],.cm input[type=checkbox]{width:auto;padding:0}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:#fff}.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.no{border-color:var(--acc);color:var(--acc)}
+.pgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}.pcard h4{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin-bottom:8px}.pcard p,.pcard li{font-size:13.5px}.pcard ul{list-style:none;display:flex;flex-direction:column;gap:3px}
+.pcard textarea{width:100%;min-height:70px;font:12px var(--mono);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}
+details.tests{border-top:1px solid var(--line);padding:8px 14px;font-size:13px}details.tests summary{cursor:pointer;font-weight:600}details.tests textarea{width:100%;height:80px;margin-top:6px;font:12px var(--mono);border:1px solid var(--line);border-radius:8px;padding:8px}
+.gate{border-radius:14px;padding:12px 16px;font-weight:700;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.gate.success{background:#e3efe8;color:var(--ok)}.gate.failure{background:#fbe9e1;color:var(--acc)}.gate small{font-weight:400;color:#45454a}
+.cm{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fff;overflow:hidden}.cm .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#f6f6f7;border-bottom:1px solid var(--line);font-size:12.5px}.cm .b{padding:10px 14px;font-size:13.5px}.cm .b p{margin:3px 0}
+.cm.dup{opacity:.55}.diff{font:12px/1.55 var(--mono);border:1px solid var(--line);border-radius:8px;overflow:auto;margin-top:8px}.diff div{padding:0 10px;white-space:pre}.diff .del{background:#ffebe9;color:#82071e}.diff .add{background:#dafbe1;color:#116329}.diff .ctx{background:#f6f8fa;color:#57606a}
+.postbar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}.pr{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:5px;cursor:pointer;font-size:13px}.pr:hover,.pr.on{border-color:var(--ink);background:#f6f6f7}.pr small{color:var(--mute)}
+@media(max-width:900px){.rtiles{grid-template-columns:repeat(2,1fr)}.gh,.pgrid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="bgcode" aria-hidden="true"></div>
+<nav class="dock"><span class="lg">C.</span><a href="#demo">Dashboard</a><a href="#github">GitHub</a><a href="#activity">Activity</a><a href="/lab">Lab</a><a href="/benchmark">Results</a><a class="go" href="#demo">Start a review ↓</a></nav>
+<main>
+<section class="hero" id="top"><div class="wrap">
+  <h1 class="mega rv" style="--d:.1s">CODE<br>COURT</h1>
+  <p class="lead rv" style="--d:.2s">Four AI reviewers analyse your code and debate it. An evidence-based moderator judges every finding, appeals the doubtful ones, looks for what everyone missed, and writes a fix that is tested before you see it.</p>
+  <a class="cta rv" style="--d:.3s" href="#demo">Start a review ↓</a>
+</div></section>
+
+<section id="demo"><div class="wrap">
+  <div class="dhead">
+    <div><div class="kicker rv">Dashboard</div><h2 class="h2 rv">Convene the court.</h2>
+    <p class="p rv">Load the sample or paste your own code, then press Start review. Results appear in three tabs: Discussion, Verdict and Corrected code.</p></div>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">connecting…</span></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="shell rv"><section class="team" id="team"></section>
+
+<nav class="steps"><div id="steps" style="display:flex;gap:8px;flex:1"></div><div id="timer">0:00</div></nav>
+
+<div class="cols">
+  <section class="card">
+    <div class="head"><span>Code under review</span>
+      <div class="btns"><button id="sampleBtn">Load sample</button><button id="uploadBtn">Upload file</button><button id="editBtn" hidden>Edit code</button>
+      <input type="file" id="file" accept=".py,.js,.ts,.java,.c,.cpp,.go,.rb,.php,.txt" hidden></div></div>
+    <textarea id="editor" spellcheck="false" placeholder="Paste the code you want reviewed…"></textarea>
+    <div id="codeview" hidden></div>
+    <details class="tests"><summary>Optional: unit tests for the corrected code (Python)</summary><textarea id="tests" spellcheck="false" placeholder="assert my_function([1, 2]) == 3"></textarea><div class="fine">Run against the corrected code inside the sandbox, after the code. If no sandbox is available they are reported as skipped, never as passed.</div></details>
+    <div class="foot">
+      <select id="lang"><option value="python">Python</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="java">Java</option><option value="c">C</option><option value="cpp">C++</option><option value="go">Go</option><option value="php">PHP</option><option value="other">Other</option></select>
+      <select id="rounds"><option value="1">1 discussion round (faster)</option><option value="2">2 discussion rounds (deeper)</option></select>
+      <button class="primary" id="run">Start review</button></div>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <button class="tab on" data-tab="discussion">1 · Discussion<small id="bDisc"></small></button>
+      <button class="tab" data-tab="verdict" disabled>2 · Verdict<small id="bVer"></small></button>
+      <button class="tab" data-tab="report" disabled>3 · Decision report<small id="bRep"></small></button>
+      <button class="tab" data-tab="fixed" disabled>4 · Corrected code<small id="bFix"></small></button>
+    </div>
+    <div class="pane" id="pane-discussion"><div class="hint" id="hint">Press <b>Start review</b>.<br>The four specialists review the code on their own,<br>then read each other's comments and respond.</div></div>
+    <div class="pane" id="pane-verdict" hidden></div>
+    <div class="pane" id="pane-report" hidden></div>
+    <div class="pane" id="pane-fixed" hidden></div>
+  </section>
+</div></div>
+</div></section>
+
+<section id="github" style="padding-top:30px"><div class="wrap">
+  <div class="dhead"><div><div class="kicker rv">Integration</div><h2 class="h2 rv" style="font-size:clamp(34px,5vw,72px)">GitHub review desk.</h2>
+    <p class="p rv">Review a pull request, read every comment before anything is sent, tick the ones you want, and post them. Verified fixes arrive as one-click <b>suggested changes</b>, and a pass/fail <b>quality gate</b> can be set on the commit. CodeCourt never merges.</p></div>
+    <div class="status"><span class="dot" id="ghDot"></span><span id="ghStatus">checking…</span></div></div>
+  <div class="gh">
+    <section class="card"><b>1 · Choose a pull request</b>
+      <details class="fine" id="ghOwn"><summary>Connect your own GitHub token</summary>
+        <div class="fine" style="margin:6px 0">Use your own fine-grained token (Contents: read, Pull requests: read and write). It is kept only in this browser tab, sent with your requests to GitHub, and never stored on the server.</div>
+        <div style="display:flex;gap:6px"><input id="ghTokIn" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false"><button id="ghTokSave">Connect</button><button id="ghTokClear">Remove</button></div>
+        <div class="fine" id="ghOwnState"></div></details>
+      <input id="ghUrl" placeholder="Paste a link: https://github.com/owner/repo/pull/12" spellcheck="false">
+      <div class="fine">or pick one from a repository:</div>
+      <div style="display:flex;gap:6px"><input id="ghRepo" placeholder="owner/repository" spellcheck="false"><button id="ghLoad">Load open PRs</button></div>
+      <div id="ghPulls"></div>
+      <div class="chips" id="ghPick"></div>
+      <label class="fine"><input type="checkbox" id="ghStatusBox"> Also set a pass/fail commit status (quality gate) when posting</label>
+      <div class="btns"><button class="primary" id="ghPreview">Review (nothing is posted)</button><button id="ghDemo">Try the simulated demo</button></div>
+      <div class="chips" id="ghChips"></div>
+      <b style="margin-top:6px">Recent reviews</b><div id="ghHist" class="fine">none yet</div></section>
+    <section class="card" id="ghOut"><div class="hint" style="margin-top:40px">Pick a pull request and press Review. You will see every comment, exactly as it would appear on GitHub, before anything is posted.</div></section>
+  </div>
+</div></section>
+
+<section id="activity" style="padding-top:30px"><div class="wrap">
+  <div class="dhead"><div><div class="kicker rv">Activity</div><h2 class="h2 rv" style="font-size:clamp(34px,5vw,72px)">Activity log.</h2></div><button id="clearHist">Clear log</button></div>
+  <div id="hist"></div>
+</div></section>
+</main>
+<footer><div class="wrap"><div class="big">CodeCourt</div>
+  <div class="foot2"><span>CodeCourt · Multi-agent AI code review</span><span style="display:flex;gap:18px;flex-wrap:wrap"><a href="#demo">Review</a><a href="#github">GitHub</a><a href="/lab">Lab</a><a href="/benchmark">Results</a><a href="#top">Back to top ↑</a></span></div></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+
+const $=s=>document.querySelector(s);
+function el(tag,cls,text){const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=text; return e;}
+const AG={
+  Security:{c:'#141414',role:'Vulnerabilities and unsafe code'},
+  Performance:{c:'#141414',role:'Speed and efficiency'},
+  Readability:{c:'#141414',role:'Clarity and maintainability'},
+  JuniorDev:{c:'#141414',role:'Flags confusing logic'},
+  Moderator:{c:'#141414',role:'Resolves conflicts, writes the fix'}
+};
+const STEPS=['Static analysis','Independent review','Discussion','Moderator verdict','Corrected code'];
+const MERGE={approve:'Approve',approve_with_suggestions:'Approve with suggestions',request_changes:'Request changes',block:'Block merge'};
+const RANK={suggestion:1,warning:2,critical:3};
+const SAMPLE=`import sqlite3, pickle, os
+
+API_KEY = "sk-live-91ab77c0de"
+
+def get_user(name):
+    conn = sqlite3.connect("app.db")
+    q = "SELECT * FROM users WHERE name = '" + name + "'"
+    return conn.execute(q).fetchall()
+
+def load_session(blob):
+    return pickle.loads(blob)
+
+def f(d, x):
+    r = []
+    for i in d:
+        for j in d:
+            if i == j and i not in r:
+                r.append(i * x)
+    return r
+
+def run(cmd):
+    os.system("ping " + cmd)
+`;
+let running=false, lastCode='', lastVerdict=null, rc={}, tmr=null, t0=0;
+
+/* ---------- team + steps ---------- */
+function buildTeam(agents){
+  const t=$('#team'); t.innerHTML='';
+  agents.forEach(a=>{const m=AG[a.name]||{c:'#141414',role:''}, d=el('div','agent'); d.id='ag-'+a.name; d.style.setProperty('--c',m.c);
+    const st=el('div','st','Waiting'); st.id='st-'+a.name;
+    d.append(el('b','',a.name),el('div','role',m.role),st,el('div','md',(a.model||'').split('/').slice(1).join('/')||a.model||'')); t.append(d);});
+}
+function setAgent(n,text,cls){const s=$('#st-'+n); if(!s)return; s.textContent=text; s.className='st '+(cls||'');}
+function buildSteps(){const b=$('#steps'); b.innerHTML=''; STEPS.forEach((s,i)=>{const d=el('div','step'); d.id='step'+(i+1); const t=el('div'); const sm=el('small','',''); sm.id='ss'+(i+1); t.append(el('b','',s),sm); d.append(el('div','n',i+1),t); b.append(d);});}
+function setStep(k){STEPS.forEach((_,i)=>{const d=$('#step'+(i+1)); d.classList.toggle('done',i+1<k); d.classList.toggle('active',i+1===k); d.querySelector('.n').textContent=(i+1<k)?'✓':i+1;});}
+function stepSub(i,t){const s=$('#ss'+i); if(s)s.textContent=t;}
+function startTimer(){t0=Date.now(); $('#timer').textContent='0:00'; clearInterval(tmr); tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000); $('#timer').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},1000);}
+function stopTimer(){clearInterval(tmr);}
+
+/* ---------- tabs ---------- */
+function showTab(n){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===n)); ['discussion','verdict','report','fixed'].forEach(p=>$('#pane-'+p).hidden=(p!==n));}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(!b.disabled)showTab(b.dataset.tab);});
+
+/* ---------- code view ---------- */
+function renderCodeView(code){
+  const v=$('#codeview'); v.innerHTML=''; code.split('\n').forEach((t,i)=>{const r=el('div','ln'); r.id='L'+(i+1); r.append(el('span','no',i+1),el('span','src',t||' ')); v.append(r);});
+  v.hidden=false; $('#editor').hidden=true; $('#editBtn').hidden=false;
+}
+function mark(line,sev){
+  const r=$('#L'+line); if(!r||!line)return; const rank=RANK[sev]||1, cur=+(r.dataset.rank||0), n=+(r.dataset.n||0)+1; r.dataset.n=n;
+  if(rank>cur){r.classList.remove('s1','s2','s3'); r.classList.add('s'+rank); r.dataset.rank=rank;}
+  let c=r.querySelector('.cnt'); if(!c){c=el('span','cnt'); r.append(c);} c.textContent=n;
+}
+function jump(line){const r=$('#L'+line); if(!r||$('#codeview').hidden)return; r.scrollIntoView({block:'center',behavior:'smooth'}); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); setTimeout(()=>r.classList.remove('flash'),1500);}
+function lineLink(n){const b=el('button','lnk','line '+n); b.onclick=()=>jump(n); return b;}
+
+/* ---------- discussion feed ---------- */
+const disc=$('#pane-discussion');
+function push(node){$('#hint')?.remove(); disc.append(node); disc.scrollTop=disc.scrollHeight;}
+function addStage(t,s){const d=el('div','stage',t); d.append(el('small','',s)); push(d);}
+function note(t,err){push(el('div','note'+(err?' err':''),t));}
+function addStatic(res){
+  if(!res.length){note('Static analysis (Bandit, Pylint): no objective findings.'); return;}
+  const d=el('details','note'), s=el('summary','','Static analysis (Bandit, Pylint): '+res.length+' objective findings shared with every agent'), b=el('div');
+  res.forEach(r=>b.append(el('div','',(r.line?'line '+r.line+' · ':'')+r.tool+' · '+r.message))); d.append(s,b); push(d);
+}
+function addComment(c){
+  rc[c.agent]=(rc[c.agent]||0)+1;
+  const row=el('div','cm'), top=el('div','top'), who=el('span','who',c.agent); who.style.color=(AG[c.agent]||{}).c;
+  top.append(who,el('span','tag '+c.severity,c.severity));
+  if(c.line){top.append(lineLink(c.line)); mark(c.line,c.severity);}
+  if(c.round>0&&c.reply_to&&c.stance!=='new')top.append(el('span','tag '+c.stance,(c.stance==='agree'?'agrees with ':'disagrees with ')+c.reply_to));
+  row.append(top,el('p','',c.message)); push(row); $('#bDisc').textContent='('+(++nComments)+')';
+}
+let nComments=0;
+
+/* ---------- verdict ---------- */
+function renderVerdict(v){
+  lastVerdict=v; const p=$('#pane-verdict'); p.innerHTML='';
+  const head=el('div','vhead'), sc=el('div','score'); const col=v.score>=75?'var(--ok)':v.score>=45?'var(--warn)':'var(--crit)';
+  const b=el('b','',v.score); b.style.color=col; sc.append(b,el('span','','code health / 100'));
+  const info=el('div'); info.append(el('span','merge '+v.merge_recommendation,MERGE[v.merge_recommendation]||v.merge_recommendation),el('div','vsum',v.summary));
+  head.append(sc,info); p.append(head);
+  const acts=el('div','acts'); if(v.corrected_code){const g=el('button','primary','View corrected code →'); g.onclick=()=>showTab('fixed'); acts.append(g);}
+  const cp=el('button','','Copy report'); cp.onclick=()=>copyText(reportMd(v),cp); acts.append(cp); p.append(acts);
+  const order=['critical','warning','suggestion'], issues=[...v.issues].sort((a,b)=>order.indexOf(a.level)-order.indexOf(b.level));
+  p.append(el('h3','','Issues found ('+issues.length+')'));
+  issues.forEach(i=>{
+    const d=el('div','issue '+i.level), h=el('h4'); h.append(el('span','tag '+i.level,i.level),document.createTextNode(i.title)); if(i.line)h.append(lineLink(i.line)); if(i.confidence!=null)h.append(el('span','tag',i.confidence+'% confidence'));
+    d.append(h,el('p','',i.explanation)); if(i.severity_reason)d.append(el('div','by','Why '+i.level+': '+i.severity_reason)); if(i.uncertain)d.append(el('div','by','Moderator could not confirm this from the code, so it is shown as a suggestion only.')); if(i.fix)d.append(el('div','fix',i.fix));
+    if(i.raised_by&&i.raised_by.length)d.append(el('div','by','Raised by '+i.raised_by.join(', '))); p.append(d);
+  });
+  if(v.disagreements.length){p.append(el('h3','','Disagreements the moderator resolved')); v.disagreements.forEach(x=>{const d=el('div','dis'); d.append(el('b','',x.topic+': '),document.createTextNode(x.resolution)); p.append(d);});}
+  $('#bVer').textContent='('+v.score+'/100)'; const t=document.querySelector('[data-tab=verdict]'); t.disabled=false;
+}
+/* ---------- Moderator Decision Report ---------- */
+let lastVerification=null, lastFinal=null;
+const DEC_HELP={accepted:'Accepted: present in the code and supported by evidence',rejected:'Rejected: not present, exaggerated or prevented by the code',merged:'Merged: same root cause as another finding',uncertain:'Uncertain: cannot be decided from this code'};
+function renderReport(){
+  const v=lastVerdict; if(!v||!v.decisions)return; const p=$('#pane-report'); p.innerHTML='';
+  const ds=v.decision_summary||{}, fin=lastFinal;
+  const tiles=el('div','rtiles'); [['Findings received',ds.total],['Accepted',ds.accepted],['Rejected',ds.rejected],['Merged',ds.merged],['Uncertain',ds.uncertain]].forEach(([k,n])=>{const t=el('div','rt'); t.append(el('b','',n==null?0:n),el('span','',k)); tiles.append(t);}); p.append(tiles);
+  /* final verdict box */
+  const fb=el('div','fbox'), row=el('div','row'); const rec=fin?fin.merge_recommendation:v.merge_recommendation;
+  row.append(el('span','merge '+rec,MERGE[rec]||rec)); const vs=fin?fin.verification_status:(lastVerification?lastVerification.status:'not_tested');
+  row.append(el('span','vchip '+vs,(fin?fin.verification_label:({passed:'Verified',partial:'Partially verified',failed:'Failed',not_tested:'Not tested'}[vs]))||'Not tested')); fb.append(row);
+  if(fin&&fin.merge_changed)fb.append(el('div','fine','Merge recommendation was lowered after verification (the corrected code failed).'));
+  (fin?fin.notes:[]).forEach(n=>fb.append(el('div','fine',n)));
+  fb.append(el('div','fine','AI code-health score: '+v.score+'/100. This is the moderator’s opinion, NOT a measured accuracy. Measured results (precision, recall, F1, correction test pass rate) are on the Benchmark page.'));
+  p.append(fb);
+  if(v.stages){const st=el('div','row'); st.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px'; [['Second look (appeal)',v.stages.appealed?(v.stages.appealed+' re-examined, '+v.stages.overturned+' overturned'):'nothing to re-examine'],['Gap check',v.stages.gap_added?(v.stages.gap_added+' extra issue(s) no agent reported'):'no extra issues']].forEach(([k,x])=>st.append(el('span','chip',k+': '+x))); p.append(st);}
+  /* findings, grouped by agent */
+  p.append(el('h3','','Findings received and the moderator’s decision'));
+  const dmap={}; v.decisions.forEach(d=>dmap[d.finding_id]=d); const byAgent={}; v.findings.forEach(f=>(byAgent[f.agent]=byAgent[f.agent]||[]).push(f));
+  Object.keys(byAgent).forEach(a=>{
+    p.append(el('div','stage',a)); byAgent[a].forEach(f=>{
+      const d=dmap[f.id]||{decision:'uncertain',reason:''}, box=el('div','fd '+d.decision), top=el('div','top');
+      top.append(el('b','',f.id),el('span','dec '+d.decision,d.decision),el('span','tag '+f.severity,f.severity)); if(f.line)top.append(lineLink(f.line)); if(f.cwe)top.append(el('span','tag',f.cwe));
+      if(d.merged_into)top.append(el('span','tag','merged into '+d.merged_into)); if(d.downgraded)top.append(el('span','tag','auto-downgraded')); if(d.auto)top.append(el('span','tag','no decision returned')); if(d.appeal)top.append(el('span','tag','appeal: '+d.appeal)); if(f.source==='gap_check')top.append(el('span','tag','found by gap check'));
+      box.append(top,el('p','',f.message));
+      const ck=f.checks||{}, ev=[]; if(f.evidence)ev.push('quoted: '+f.evidence); ev.push(ck.quote_in_code?'✓ quote found in the code':'✗ quote not found in the code'); if(ck.static_support&&ck.static_support.length)ev.push('✓ static analysis agrees ('+ck.static_support[0]+')');
+      box.append(el('div','ev',ev.join('  ·  '))); box.append(el('div','why',d.reason||''));
+      if(d.evidence)box.append(el('div','ev','moderator’s evidence: '+d.evidence));
+      (v.opinions||[]).filter(o=>o.target===f.id).forEach(o=>box.append(el('div','op',o.agent+' '+(o.stance==='rebut'?'disagrees':'agrees')+': '+o.message)));
+      p.append(box);});});
+  /* severity */
+  p.append(el('h3','','Severity and why ('+v.issues.length+' issue'+(v.issues.length===1?'':'s')+')'));
+  v.issues.forEach(i=>{const d=el('div','issue '+i.level),h=el('h4'); h.append(el('span','tag '+i.level,i.level),document.createTextNode(i.title)); if(i.line)h.append(lineLink(i.line)); if(i.category)h.append(el('span','tag',i.category));
+    d.append(h,el('p','',i.severity_reason||''),el('div','by','Covers '+((i.finding_ids||[]).join(', ')||'moderator observation')+(i.raised_by&&i.raised_by.length?' · raised by '+i.raised_by.join(', '):''))); p.append(d);});
+  /* conflicts */
+  if((v.conflicts||[]).length){p.append(el('h3','','Conflicting opinions and how they were resolved'));
+    v.conflicts.forEach(c=>{const d=el('div','dis'); d.append(el('b','',c.topic+' → '+c.outcome+'. ')); d.append(document.createTextNode(c.resolution)); if(c.positions)d.append(el('div','fine',c.positions)); p.append(d);});}
+  /* correction */
+  const cr=v.correction||{}; p.append(el('h3','','Correction explained'));
+  if((cr.changes||[]).length)cr.changes.forEach(c=>{const d=el('div','dis'); d.append(el('b','',(c.issue||'Change')+': ')); d.append(document.createTextNode((c.change||'')+(c.reason?' (because '+c.reason+')':''))); p.append(d);}); else p.append(el('div','fine','The moderator listed no individual changes.'));
+  const cc=fin&&fin.correction_check; if(cc){const g=el('div','cgrid');
+    [['Changed lines',cc.changed_lines],['Changes far from any issue',cc.changes_outside_issue_areas],['Function signatures kept',cc.signatures_preserved==null?'not checked':(cc.signatures_preserved?'yes':'NO')],['Moderator’s own claim',cr.preserved==null?'none':(cr.preserved?'preserved':'not preserved')]].forEach(([k,x])=>{const t=el('div','rt'); t.append(el('b','',x),el('span','',k)); g.append(t);}); p.append(g);}
+  if(cr.preservation_note)p.append(el('div','fine',cr.preservation_note));
+  const un=[...(cr.unresolved||[]),...(v.unresolved||[]).map(u=>u.topic+': '+u.positions)]; if(un.length){p.append(el('h3','','Unresolved')); un.forEach(u=>p.append(el('div','dis',u)));}
+  /* verification */
+  p.append(el('h3','','Verification'));
+  if(lastVerification){const ul=el('div','vchecks'); (lastVerification.checks||[]).forEach(c=>ul.append(el('div','',(c.status==='pass'?'✓ ':c.status==='fail'?'✗ ':'– ')+c.name+(c.detail?': '+c.detail:'')))); if(lastVerification.attempts)ul.append(el('div','','Automatic repair attempts: '+lastVerification.attempts+' (each repaired version was re-verified)')); p.append(ul);}
+  else p.append(el('div','fine','Waiting for verification…'));
+  $('#bRep').textContent='('+(ds.accepted||0)+' accepted)'; document.querySelector('[data-tab=report]').disabled=false;
+}
+function copyText(text,btn){
+  const label=btn.dataset.l||btn.textContent; btn.dataset.l=label;
+  const done=ok=>{btn.textContent=ok?'Copied ✓':'Copy failed: select the text and press Ctrl+C'; setTimeout(()=>{btn.textContent=label;},2000);};
+  const fallback=()=>{try{const t=document.createElement('textarea'); t.value=text; t.style.cssText='position:fixed;left:-9999px;top:0'; document.body.append(t); t.select(); const ok=document.execCommand('copy'); t.remove(); done(ok);}catch(e){done(false);}};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>done(true),fallback);} else fallback();
+}
+const VS={passed:'Verified: all checks passed',partial:'Partially verified',failed:'Verification failed',not_tested:'Not tested'}, VSHORT={passed:'passed',partial:'partial',failed:'failed',not_tested:'not tested'};
+function showVerify(r){
+  const p=$('#pane-fixed'); const old=p.querySelector('.vbox'); if(old)old.remove();
+  const b=el('div','vbox vs-'+r.status); b.append(el('b','',VS[r.status]||r.status));
+  if(r.attempts)b.append(el('span','',' · '+r.attempts+' automatic repair attempt'+(r.attempts>1?'s':'')));
+  const ul=el('div','vchecks'); (r.checks||[]).forEach(c=>ul.append(el('div','',(c.status==='pass'?'✓ ':c.status==='fail'?'✗ ':'– ')+c.name+(c.detail?': '+c.detail:'')))); b.append(ul);
+  p.prepend(b); $('#bFix').textContent='('+(VSHORT[r.status]||r.status)+')';
+}
+function reportMd(v){
+  let s='# CodeCourt verdict\n\n**Merge recommendation:** '+v.merge_recommendation+'  \n**Code health:** '+v.score+'/100\n\n'+v.summary+'\n\n## Issues\n';
+  v.issues.forEach(i=>{s+='- **['+i.level.toUpperCase()+']** '+(i.line?'(line '+i.line+') ':'')+i.title+' — '+i.explanation+(i.fix?' Fix: '+i.fix:'')+'\n';});
+  if(v.disagreements.length){s+='\n## Disagreements resolved\n'; v.disagreements.forEach(d=>{s+='- '+d.topic+': '+d.resolution+'\n';});}
+  if(v.corrected_code)s+='\n## Corrected code\n```\n'+v.corrected_code+'\n```\n';
+  return s;
+}
+
+/* ---------- corrected code ---------- */
+function diffLines(a,b){
+  const n=a.length,m=b.length; if(n*m>250000)return null;
+  const L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const out=[]; let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){out.push([' ',a[i]]);i++;j++;}else if(L[i+1][j]>=L[i][j+1]){out.push(['-',a[i]]);i++;}else{out.push(['+',b[j]]);j++;}}
+  while(i<n)out.push(['-',a[i++]]); while(j<m)out.push(['+',b[j++]]);
+  return out;
+}
+function renderFixed(orig,fixed){
+  const p=$('#pane-fixed'); p.innerHTML='';
+  if(!fixed||!fixed.trim()){p.append(el('div','hint','The moderator did not return corrected code this time. Try running the review again.')); return;}
+  p.append(el('div','note','Written by the Moderator after the discussion. Red lines are removed, green lines are added. Review the changes before using them.'));
+  const a=orig.replace(/\s+$/,'').split('\n'), b=fixed.replace(/\s+$/,'').split('\n'), d=diffLines(a,b);
+  const bar=el('div','acts'), view=el('div','fview');
+  const bD=el('button','on','Changes (diff)'), bC=el('button','','Clean code');
+  const draw=mode=>{view.innerHTML=''; view.classList.toggle('clean',mode==='clean'||!d); bD.classList.toggle('on',mode==='diff'); bC.classList.toggle('on',mode==='clean');
+    if(mode==='diff'&&d)d.forEach(([t,s])=>{const r=el('div','dl '+(t==='+'?'add':t==='-'?'del':'')); r.append(el('span','sg',t===' '?'':t),el('span','',s||' ')); view.append(r);}); else view.textContent=b.join('\n');};
+  bD.onclick=()=>draw('diff'); bC.onclick=()=>draw('clean');
+  const cp=el('button','','Copy code'); cp.onclick=()=>copyText(fixed,cp);
+  const dl=el('button','','Download'); dl.onclick=()=>{const ext={python:'py',javascript:'js'}[$('#lang').value]||'txt'; const u=URL.createObjectURL(new Blob([fixed],{type:'text/plain'})); const x=document.createElement('a'); x.href=u; x.download='corrected_code.'+ext; x.click(); URL.revokeObjectURL(u);};
+  const again=el('button','','Review the fixed code'); again.onclick=()=>{if(running)return; $('#editor').value=fixed; edit(); run();};
+  bar.append(bD,bC,cp,dl,again); p.append(bar,view); draw(d?'diff':'clean');
+  document.querySelector('[data-tab=fixed]').disabled=false;
+}
+
+/* ---------- events ---------- */
+function handle(ev){
+  switch(ev.type){
+    case 'static': addStatic(ev.results); stepSub(1,ev.results.length+' findings'); setStep(2); break;
+    case 'round_start':
+      rc={}; if(ev.round===0){setStep(2); addStage('Round 1 · Independent review','each agent reviews the code alone');}
+      else{setStep(3); addStage('Round '+(ev.round+1)+' · Discussion','agents read each other’s comments and respond');} break;
+    case 'agent_start': setAgent(ev.agent,'Working…','work'); break;
+    case 'comment': addComment(ev.comment); break;
+    case 'agent_done': {const n=rc[ev.agent]||0; setAgent(ev.agent,'Done · '+n+(n===1?' comment':' comments'),'done');}; break;
+    case 'moderator_start': setStep(4); setAgent('Moderator','Working…','work'); break;
+    case 'verdict': setAgent('Moderator','Done','done'); lastVerification=null; lastFinal=null; renderVerdict(ev.verdict); renderReport(); renderFixed(lastCode,ev.verdict.corrected_code); saveReview(ev.verdict); setStep(6); stepSub(4,'score '+ev.verdict.score); stepSub(5,ev.verdict.corrected_code?'ready':'not generated'); showTab(ev.verdict.decisions?'report':'verdict'); break;
+    case 'fix_update': if(lastVerdict)lastVerdict.corrected_code=ev.corrected_code; renderFixed(lastCode,ev.corrected_code); break;
+    case 'verification': lastVerification=ev.result; showVerify(ev.result); renderReport(); break;
+    case 'final_report': lastFinal=ev.report; renderReport(); stepSub(5,ev.report.verification_label); break;
+    case 'error': note('⚠ '+(ev.agent||'Error')+': '+ev.message,true); if(ev.agent)setAgent(ev.agent,'Error','');
+  }
+}
+
+async function run(){
+  if(running)return; const code=$('#editor').value; lastCode=code;
+  if(!code.trim()){alert('Paste some code first.'); return;}
+  document.body.classList.add('busy'); running=true; nComments=0; rc={}; lastVerdict=null; const btn=$('#run'); btn.disabled=true; btn.textContent='Review in progress…';
+  disc.innerHTML=''; $('#pane-verdict').innerHTML=''; $('#pane-fixed').innerHTML=''; $('#bDisc').textContent=''; $('#bVer').textContent=''; $('#bFix').textContent='';
+  document.querySelector('[data-tab=verdict]').disabled=true; document.querySelector('[data-tab=fixed]').disabled=true; document.querySelector('[data-tab=report]').disabled=true; $('#pane-report').innerHTML=''; $('#bRep').textContent=''; lastVerification=null; lastFinal=null; showTab('discussion');
+  Object.keys(AG).forEach(n=>setAgent(n,'Waiting','')); STEPS.forEach((_,i)=>stepSub(i+1,'')); setStep(1); startTimer(); renderCodeView(code);
+  try{
+    const res=await fetch('/review',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},localStorage.cc_key?{'X-API-Key':localStorage.cc_key}:{}),body:JSON.stringify(Object.assign({code,language:$('#lang').value,rounds:+$('#rounds').value},($('#tests').value.trim()&&$('#lang').value==='python')?{tests:$('#tests').value}:{}))});
+    if(!res.ok||!res.body)throw new Error('Server returned '+res.status);
+    const rd=res.body.getReader(), dec=new TextDecoder(); let buf='';
+    for(;;){const {value,done}=await rd.read(); if(done)break; buf+=dec.decode(value,{stream:true}); let i;
+      while((i=buf.indexOf('\n\n'))>=0){const ch=buf.slice(0,i); buf=buf.slice(i+2); if(ch.startsWith('data: ')){try{handle(JSON.parse(ch.slice(6)));}catch(e){console.error(e);}}}}
+  }catch(e){note('⚠ '+e.message+' — is the backend running?',true);}
+  stopTimer(); document.body.classList.remove('busy'); running=false; btn.disabled=false; btn.textContent='Start review again';
+}
+
+/* ---------- GitHub + platform ---------- */
+const ghTok=()=>{try{return sessionStorage.cc_gh||'';}catch(e){return '';}};
+const HDR=()=>Object.assign({'Content-Type':'application/json'},localStorage.cc_key?{'X-API-Key':localStorage.cc_key}:{},ghTok()?{'X-GitHub-Token':ghTok()}:{});
+const api=async(u,o)=>{const r=await fetch(u,Object.assign({headers:HDR()},o||{})); let j=null; try{j=await r.json();}catch(e){} if(!r.ok)throw new Error((j&&j.detail)||('HTTP '+r.status)); return j;};
+function chip(t,cls){return el('span','chip '+(cls||''),t);}
+async function ghStatus(){
+  try{const s=await api('/api/github/status'); $('#ghDot').className='dot '+(s.token_configured?'ok':'bad');
+    $('#ghStatus').textContent=s.using_own_token?'Connected with your own GitHub token':(s.token_configured?'GitHub token configured':'not connected: paste your GitHub token below'); const ob=$('#ghOwnState'); if(ob)ob.textContent=s.using_own_token?'Using your token (kept only in this browser tab).':(s.server_token_configured?'Server token in use. You can paste your own to use yours instead.':''); const c=$('#ghChips'); c.innerHTML='';
+    c.append(chip(s.token_configured?'token: configured':'token: missing',s.token_configured?'ok':'no'),chip(s.webhook_secret_configured?'webhook secret: set':'webhook secret: not set',s.webhook_secret_configured?'ok':''),chip('auto-review: '+(s.auto_review?'on':'off')),
+      chip(s.validated_against_real_repo?('real post succeeded ×'+s.posts_succeeded):'not yet validated against a real repository',s.validated_against_real_repo?'ok':'no'));
+  }catch(e){$('#ghStatus').textContent='status unavailable';}
+}
+let GH={repo:'',number:0,cur:null};
+function ghPick(repo,number){GH.repo=repo; GH.number=number; $('#ghPick').innerHTML=''; $('#ghPick').append(chip(repo+' #'+number,'ok'));}
+function parsePrUrl(v){const m=String(v).match(/github\.com\/([\w.\-]+\/[\w.\-]+)\/pull\/(\d+)/i); return m?[m[1],+m[2]]:null;}
+function diffBox(m){const d=el('div','diff'); if(m.suggestion){(m.old||'').split('\n').forEach(l=>{if(m.old!=='')d.append(Object.assign(el('div','del'),{textContent:'- '+l}));}); (m.new===''?[]:(m.new||'').split('\n')).forEach(l=>d.append(Object.assign(el('div','add'),{textContent:'+ '+l}))); if(m.new==='')d.append(Object.assign(el('div','add'),{textContent:'+ (delete these lines)'}));} else d.append(Object.assign(el('div','ctx'),{textContent:'  '+(m.code||'')})); return d;}
+function renderGh(r){
+  GH.cur=r; const o=$('#ghOut'); o.innerHTML='';
+  const g=el('div','gate '+r.gate.state); g.append(el('span','',(r.gate.state==='success'?'✓ Quality gate: PASS':'✗ Quality gate: FAIL')),el('small','',r.gate.description)); if(r.simulated)g.append(el('span','chip no','SIMULATED repository')); o.append(g);
+  const meta=el('div','chips'); meta.style.marginTop='8px'; meta.append(chip((r.recommendation||'').replace(/_/g,' '),''),chip(r.repo+' #'+r.number),chip(r.comments.length+' comment(s)'),chip(r.comments.filter(c=>c.meta.suggestion).length+' one-click suggestion(s)','ok')); if(r.duplicates)meta.append(chip(r.duplicates+' already commented earlier')); o.append(meta);
+  o.append(el('h3','','Files reviewed')); r.files.forEach(f=>{const d=el('div','fd'),t=el('div','top'); t.append(el('b','',f.file),el('span','tag','score '+f.score+'/100'),el('span','vchip '+(f.verification||'not_tested'),({passed:'Verified',partial:'Partially verified',failed:'Failed'})[f.verification]||'Not tested')); if(f.decisions)t.append(el('span','tag',f.decisions.accepted+' accepted · '+f.decisions.rejected+' rejected · '+f.decisions.merged+' merged · '+f.decisions.uncertain+' uncertain')); if(f.stages&&f.stages.gap_added)t.append(el('span','tag',f.stages.gap_added+' found by gap check')); d.append(t); o.append(d);});
+  o.append(el('h3','','Comments, as they would appear on GitHub'));
+  if(!r.comments.length)o.append(el('div','fine','None: no confirmed issue falls on a changed line.'));
+  r.comments.forEach(c=>{const m=c.meta,card=el('div','cm'+(m.duplicate?' dup':'')),h=el('div','h'),cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!m.duplicate&&!r.posted; cb.disabled=m.duplicate||r.posted; cb.dataset.id=m.id; cb.onchange=updPost;
+    h.append(cb,el('b','',c.path+':'+(m.start&&m.start<m.end?m.start+'-'+m.end:m.end)),el('span','tag '+m.level,m.level)); if(m.category)h.append(el('span','tag',m.category)); if(m.suggestion)h.append(el('span','chip ok','suggested change')); if(m.duplicate)h.append(el('span','chip no','already commented'));
+    const b=el('div','b'); b.append(el('b','',m.title||'Issue'),el('p','',m.explanation||'')); if(m.why&&m.why[0]!=='(')b.append(el('p','fine','Why this severity: '+m.why)); b.append(diffBox(m)); if(!m.suggestion&&m.fix)b.append(el('p','fine','Suggested fix: '+m.fix)); if(m.raised_by&&m.raised_by.length)b.append(el('p','fine','Raised by '+m.raised_by.join(', '))); card.append(h,b); o.append(card);});
+  (r.notes||[]).forEach(n=>o.append(el('div','note',n)));
+  const sm=el('details','note'); sm.append(el('summary','','Summary comment that will be posted'),el('pre','',r.summary)); sm.lastChild.style.cssText='white-space:pre-wrap;font:12px var(--mono)'; o.append(sm);
+  const pb=el('div','postbar'); pb.id='postbar'; o.append(pb); updPost();
+}
+function updPost(){const pb=$('#postbar'); if(!pb||!GH.cur)return; const r=GH.cur; pb.innerHTML='';
+  if(r.posted){pb.append(el('span','chip ok',(r.simulated?'Posted to the simulated PR: ':'Posted to GitHub: ')+(r.n_posted||0)+' comment(s)')); return;}
+  const ids=[...document.querySelectorAll('#ghOut input[data-id]:checked')].map(c=>+c.dataset.id); const b=el('button','primary',r.simulated?('Post '+ids.length+' to the simulated PR'):('Post '+ids.length+' selected comment(s) to GitHub')); b.disabled=!ids.length&&!r.files.length;
+  b.onclick=async()=>{if(!r.simulated&&!confirm('Post '+ids.length+' comment(s) to '+r.repo+' #'+r.number+' on GitHub? They are visible to everyone with access.'))return; b.disabled=true;
+    try{const x=await api('/api/github/post-selected',{method:'POST',body:JSON.stringify({review_id:r.review_id,comment_ids:ids,status:$('#ghStatusBox').checked})}); r.posted=true; r.n_posted=x.n_posted; r.simulated=x.simulated; renderGh(r); ghStatus(); ghHist();}catch(e){pb.append(el('span','chip no',e.message)); b.disabled=false;}};
+  pb.append(b,el('span','fine','Nothing is sent until you press this. Untick any comment you do not want.'));}
+async function ghHist(){try{const h=await api('/api/github/reviews'); const b=$('#ghHist'); b.innerHTML=''; if(!h.length){b.textContent='none yet'; return;} h.slice(0,6).forEach(x=>{const d=el('div','pr'); d.append(el('b','',x.repo+' #'+x.number),el('span','tag '+(x.gate==='success'?'':'critical'),x.gate==='success'?'PASS':'FAIL'),el('small','',x.n_comments+' comments'+(x.simulated?' · demo':'')+(x.posted?' · posted':''))); d.onclick=async()=>{try{renderGh(await api('/api/github/reviews/'+x.id));}catch(e){}}; b.append(d);});}catch(e){}}
+async function ghRun(kind){
+  const o=$('#ghOut'); o.innerHTML='<div class="hint" style="margin-top:40px">Reviewing… the full agent pipeline runs on every changed file, so this can take a minute.</div>';
+  try{ let r;
+    if(kind==='demo')r=await api('/api/github/demo',{method:'POST',body:'{}'});
+    else{const u=parsePrUrl($('#ghUrl').value); if(u)ghPick(u[0],u[1]); if(!GH.repo||!GH.number)throw new Error('Paste a pull request link or pick one from the list.');
+      r=await api('/api/github/review-pr',{method:'POST',body:JSON.stringify({repo:GH.repo,number:GH.number,post:false})});}
+    renderGh(r); ghStatus(); ghHist();
+  }catch(e){o.innerHTML=''; o.append(el('div','note err','⚠ '+e.message));}
+}
+async function ghLoad(){const repo=$('#ghRepo').value.trim(); const b=$('#ghPulls'); b.innerHTML=''; try{const ps=await api('/api/github/pulls?repo='+encodeURIComponent(repo)); if(!ps.length){b.append(el('div','fine','No open pull requests.')); return;}
+  ps.forEach(p=>{const d=el('div','pr'); d.append(el('b','','#'+p.number),document.createTextNode(p.title),el('small','',p.author||'')); d.onclick=()=>{ghPick(repo,p.number); b.querySelectorAll('.pr').forEach(x=>x.classList.remove('on')); d.classList.add('on');}; b.append(d);});}catch(e){b.append(el('div','note err',e.message));}}
+async function loadPlatform(){ if(!$('#platGrid'))return;
+  const g=$('#platGrid'); g.innerHTML=''; let p; try{p=await api('/api/platform');}catch(e){g.append(el('div','note err','Platform status unavailable: '+e.message)); return;}
+  const card=(t,fn)=>{const c=el('div','pcard'); c.append(el('h4','',t)); fn(c); g.append(c);}, li=(c,items)=>{const u=el('ul'); items.forEach(x=>u.append(el('li','',x))); c.append(u);};
+  card('Moderator',c=>li(c,['Version: '+p.moderator.version+(p.moderator.version==='v2'?' (evidence-based adjudication)':' (Phase 1)'),'Model: '+p.moderator.model,'Evidence enforcement: '+(p.moderator.evidence_enforcement?'on':'off')]));
+  card('Code verification sandbox',c=>{li(c,['Mode: '+p.sandbox.mode,p.sandbox.unit_tests_run?'Unit tests can run':'Unit tests will be SKIPPED (reported as skipped, never as passed)']);});
+  card('Multi-language analysis',c=>li(c,p.languages.map(l=>l.language+': '+(l.tools_installed.join(', ')||'no tool installed'))));
+  card('Knowledge base (RAG)',c=>{li(c,[p.rag.method+' · '+p.rag.entries+' CWE/OWASP entries','Retrieval is '+(p.rag.enabled?'enabled':'disabled')]); const i=el('input'); i.placeholder='try: os.system("ping " + host)'; i.style.cssText='width:100%;margin-top:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:12px var(--mono)'; const out=el('div','fine'); out.style.marginTop='6px';
+    i.onkeydown=async e=>{if(e.key==='Enter'){try{const r=await api('/api/rag/search?q='+encodeURIComponent(i.value)); out.textContent=r.hits.length?r.hits.map(h=>h.id+' '+h.title+' (score '+h.score+')').join(' · '):'No entry matches.';}catch(x){out.textContent=x.message;}}}; c.append(i,out);});
+  card('Database (SQLite)',c=>li(c,['Reviews logged: '+p.database.reviews_logged,'Benchmark dataset: '+p.database.dataset.samples+' samples ('+p.database.dataset.buggy+' buggy, '+p.database.dataset.clean+' clean)','Benchmark runs stored: '+p.database.benchmark_runs]));
+  card('GitHub',c=>li(c,['Token: '+(p.github.token_configured?'configured':'missing'),'Webhook secret: '+(p.github.webhook_secret_configured?'set':'not set'),'Real posts that succeeded: '+p.github.posts_succeeded]));
+  card('API security',c=>li(c,['API keys: '+(p.api_security.api_keys?'required':'off (local development)'),'Rate limit: '+(p.api_security.rate_limit_per_min||'off')+' / minute','Input limit: '+p.api_security.input_limit_chars+' characters']));
+  card('Dependency scanner',c=>{c.append(el('div','fine','Checks pinned versions against OSV.dev (needs internet).')); const t=el('textarea'); t.placeholder='django==3.0\nrequests==2.19.0'; const b=el('button','','Scan'); const out=el('div','fine');
+    b.onclick=async()=>{out.textContent='Scanning…'; try{const r=await api('/api/deps/check',{method:'POST',body:JSON.stringify({text:t.value,kind:'requirements'})}); out.textContent=r.note||(r.checked+' checked, '+r.vulnerable+' with known vulnerabilities'+r.results.filter(x=>x.vulns.length).map(x=>' · '+x.package+' '+x.version+': '+x.vulns.map(v=>v.id).join(', ')).join(''));}catch(e){out.textContent='⚠ '+e.message;}}; c.append(t,b,out);});
+  try{const h=await api('/api/history?limit=10'); const w=$('#srvHist'); w.innerHTML=''; if(!h.length){w.append(el('div','hint','No reviews stored on the server yet.')); return;}
+    const tb=el('table','ht'); tb.innerHTML='<tr><th>When</th><th>Source</th><th>Language</th><th>Issues</th><th>Critical</th><th>AI score</th><th>Recommendation</th><th>Verification</th></tr>';
+    h.forEach(r=>{const tr=el('tr'); [new Date(r.created*1000).toLocaleString(),r.source,r.language,r.n_issues,r.n_critical,r.score,(r.merge||'').replace(/_/g,' '),r.verify_status||'-'].forEach(x=>tr.append(el('td','',x))); tb.append(tr);}); w.append(tb);}catch(e){}
+}
+$('#ghPreview').onclick=()=>ghRun('preview'); $('#ghDemo').onclick=()=>ghRun('demo'); $('#ghLoad').onclick=ghLoad; $('#ghUrl').oninput=()=>{const u=parsePrUrl($('#ghUrl').value); if(u)ghPick(u[0],u[1]);}; $('#ghTokSave').onclick=()=>{const v=$('#ghTokIn').value.trim(); if(v.length<20){$('#ghOwnState').textContent='That does not look like a GitHub token.'; return;} try{sessionStorage.cc_gh=v;}catch(e){} $('#ghTokIn').value=''; ghStatus();}; $('#ghTokClear').onclick=()=>{try{sessionStorage.removeItem('cc_gh');}catch(e){} ghStatus();}; ghHist(); ghStatus();
+/* ---------- wiring ---------- */
+function edit(){$('#codeview').hidden=true; $('#editor').hidden=false; $('#editBtn').hidden=true;}
+$('#run').onclick=run; $('#editBtn').onclick=edit;
+$('#sampleBtn').onclick=()=>{$('#editor').value=SAMPLE; edit();};
+$('#uploadBtn').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0]; if(!f)return; f.text().then(t=>{$('#editor').value=t; const x=f.name.split('.').pop(); $('#lang').value=({py:'python',js:'javascript',ts:'typescript',java:'java',c:'c',cpp:'cpp',go:'go',php:'php'})[x]||'other'; edit();});};
+$('#editor').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault(); const t=e.target,s=t.selectionStart; t.value=t.value.slice(0,s)+'    '+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=s+4;} if((e.ctrlKey||e.metaKey)&&e.key==='Enter')run();});
+$('#editor').value=SAMPLE; buildSteps(); setStep(0);
+/* ---------- dashboard + history (saved in this browser) ---------- */
+const HK='codecourt_history';
+function loadHist(){try{return JSON.parse(localStorage.getItem(HK)||'[]');}catch(e){return [];}}
+function storeHist(a){try{localStorage.setItem(HK,JSON.stringify(a.slice(0,20)));}catch(e){}}
+function saveReview(v){const a=loadHist(); a.unshift({t:Date.now(),lang:$('#lang').value,score:v.score,merge:v.merge_recommendation,n:v.issues.length,crit:v.issues.filter(i=>i.level==='critical').length,dur:Math.round((Date.now()-t0)/1000),code:lastCode,verdict:v}); storeHist(a); renderDash();}
+function renderDash(){
+  const a=loadHist(), n=a.length, sum=f=>a.reduce((s,x)=>s+f(x),0);
+  const tiles=[['Reviews run',n||'—'],['Issues found',n?sum(x=>x.n):'—'],['Critical issues',n?sum(x=>x.crit):'—'],['Avg health score',n?Math.round(sum(x=>x.score)/n)+'/100':'—'],['Avg review time',n?Math.round(sum(x=>x.dur)/n)+'s':'—']];
+  const t=$('#tiles'); t.innerHTML=''; tiles.forEach(([l,v])=>{const d=el('div','tile'); d.append(el('b','',v),el('span','',l)); t.append(d);});
+  const box=$('#hist'); box.innerHTML='';
+  if(!n){box.append(el('div','hint','No reviews yet. Run your first review in the dashboard above.')); return;}
+  const wrap=el('div','hwrap'), tb=el('table','ht'), hd=el('tr'); ['When','Language','Score','Decision','Issues','Time',''].forEach(x=>hd.append(el('th','',x))); tb.append(hd);
+  a.forEach((x,i)=>{const r=el('tr'), when=new Date(x.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    [when,x.lang,x.score+'/100',MERGE[x.merge]||x.merge,x.n+(x.crit?' ('+x.crit+' critical)':''),x.dur+'s'].forEach(c=>r.append(el('td','',c)));
+    const td=el('td'), b=el('button','','Open'); b.onclick=()=>openHist(i); td.append(b); r.append(td); tb.append(r);});
+  wrap.append(tb); box.append(wrap);
+}
+function openHist(i){
+  const x=loadHist()[i]; if(!x||running)return; lastCode=x.code; $('#editor').value=x.code; $('#lang').value=x.lang; renderCodeView(x.code);
+  x.verdict.issues.forEach(s=>{if(s.line)mark(s.line,s.level);});
+  disc.innerHTML=''; note('Opened from the activity log. Only the verdict and corrected code are saved, not the discussion.');
+  renderVerdict(x.verdict); renderFixed(x.code,x.verdict.corrected_code); showTab('verdict'); $('#demo').scrollIntoView({behavior:'smooth'});
+}
+$('#clearHist').onclick=()=>{storeHist([]); renderDash();};
+renderDash();
+const NAMES=['Security','Performance','Readability','JuniorDev','Moderator'];
+fetch('/config').then(r=>r.json()).then(c=>{buildTeam(c.agents); $('#dot').className='dot '+(c.ready?'ok':'bad'); $('#statusTxt').textContent=c.ready?'Ready':'No API key: paste one in config.py'; $('#rounds').value=String(c.rounds);})
+ .catch(()=>{buildTeam(NAMES.map(n=>({name:n}))); $('#dot').className='dot bad'; $('#statusTxt').textContent='Backend offline';});
+
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const links=[...document.querySelectorAll('.dock a[href^="#"]')];
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id&&!a.classList.contains('go')));}),{rootMargin:'-45% 0px -50% 0px'});
+links.forEach(a=>{const s=$(a.getAttribute('href')); if(s)so.observe(s);});
+
+/* ambient layer: faint code snippets drifting behind the hero, gentle mouse parallax, fades as you scroll */
+const bg=$('#bgcode');
+if(bg){["SELECT * FROM users","os.system(cmd)","pickle.loads(blob)","for i in d:","API_KEY = 'sk-live'","def review(code):","if score < 50: block()","CWE-89","O(n²)","</>","git diff HEAD","assert verdict","return fixed_code","{ severity: 'critical' }","# TODO: sanitize input","import bandit","0x7f3a","merge = 'block'"].forEach((t,i)=>{
+  const s=document.createElement('span'); s.className='ct'; s.textContent=t;
+  s.style.left=(3+(i*41)%58)+'%'; s.style.top=(5+(i*29)%88)+'%'; s.style.fontSize=(11+(i*7)%9)+'px';
+  s.style.setProperty('--s',(14+(i*5)%12)+'s'); s.style.animationDelay=(-i*3.1)+'s'; bg.append(s);});}
+addEventListener('pointermove',e=>{if(bg&&!reduce)bg.style.transform='translate('+(-(e.clientX/innerWidth-.5)*18)+'px,'+(-(e.clientY/innerHeight-.5)*12)+'px)';});
+addEventListener('scroll',()=>{const v=Math.max(.35,1-Math.min(scrollY/innerHeight,2)*.5); document.body.style.setProperty('--dim',v); if(bg)bg.style.opacity=v;},{passive:true});
+
+/* 3D court: a core (moderator) with four orbiting reviewers. Needs the Three.js CDN; the page works without it. */
+if(!window.THREE)return; let r; try{r=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true});}catch(e){return;}
+r.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(42,1,.1,100); cam.position.z=11;
+sc.add(new THREE.AmbientLight(0xffffff,.8)); const dl=new THREE.DirectionalLight(0xffffff,.9); dl.position.set(4,6,8); sc.add(dl);
+const INK=0x141414, g=new THREE.Group(); sc.add(g);
+const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35,1),new THREE.MeshStandardMaterial({color:INK,roughness:.35,metalness:.55,flatShading:true})); g.add(core);
+const wire=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.65,1)),new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:.35})); g.add(wire);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(3.5,.014,8,180),new THREE.MeshBasicMaterial({color:0xe8541e})); ring.rotation.x=Math.PI/2.3; g.add(ring);
+const orb=[0,1,2,3].map(i=>{
+  const m=new THREE.Mesh(new THREE.OctahedronGeometry(.36,0),new THREE.MeshStandardMaterial({color:0xf4f4f4,roughness:.3,flatShading:true}));
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:INK})));
+  const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+  const ln=new THREE.Line(lg,new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:.3})); g.add(m,ln);
+  return {m,ln,a:i*Math.PI/2,s:.9+i*.18,rad:2.7+i*.3,k:.6+i*.3};});
+/* ambient depth: dust, a faint agent network on the left and slow wireframes; all subtle and behind the main object */
+const amb=new THREE.Group(); sc.add(amb); let sd=7; const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const lm=o=>new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:o});
+const dg=new Float32Array(420); for(let i=0;i<140;i++){dg[i*3]=(rnd()-.5)*22; dg[i*3+1]=(rnd()-.5)*12; dg[i*3+2]=-8+rnd()*9;}
+const dgeo=new THREE.BufferGeometry(); dgeo.setAttribute('position',new THREE.BufferAttribute(dg,3));
+amb.add(new THREE.Points(dgeo,new THREE.PointsMaterial({color:INK,size:.05,transparent:true,opacity:.3})));
+const net=new THREE.Group(); net.position.set(-4.6,.2,-2.5); amb.add(net);
+const np=[]; for(let i=0;i<18;i++)np.push(new THREE.Vector3((rnd()-.5)*6.4,(rnd()-.5)*5.4,(rnd()-.5)*3));
+const ep=[]; np.forEach((a,i)=>np.forEach((b,j)=>{if(j>i&&a.distanceTo(b)<2.3)ep.push(a.x,a.y,a.z,b.x,b.y,b.z);}));
+const eg=new THREE.BufferGeometry(); eg.setAttribute('position',new THREE.Float32BufferAttribute(ep,3)); net.add(new THREE.LineSegments(eg,lm(.17)));
+net.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(np),new THREE.PointsMaterial({color:INK,size:.11,transparent:true,opacity:.45})));
+net.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints([np[2],np[8],np[13]]),new THREE.PointsMaterial({color:0xe8541e,size:.16,transparent:true,opacity:.8})));
+const wf=[[new THREE.IcosahedronGeometry(1.1,0),-6.4,-2.7,-2,.24],[new THREE.OctahedronGeometry(.8,0),-2.3,3.2,-4,.2],[new THREE.DodecahedronGeometry(1.35,0),-3.6,-3.5,-3,.2]].map(([gm,x,y,z,o])=>{const m=new THREE.LineSegments(new THREE.EdgesGeometry(gm),lm(o)); m.position.set(x,y,z); amb.add(m); return m;});
+let mx=0,my=0,t=0; addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5;});
+const hero={x:3.4,y:0};
+function calcHero(){ /* original spot (x 3.4, y 0), nudged right and down just far enough to clear the headline text */
+  const mega=$('.mega'); if(!mega||!mega.offsetHeight||innerWidth<=900){hero.x=3.4;hero.y=0;return;}
+  const halfH=Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*cam.position.z, ppu=innerHeight/(2*halfH), R=1.35*ppu+14;
+  const fs=parseFloat(getComputedStyle(mega).fontSize)||Math.min(230,Math.max(70,innerWidth*.15)), lh=.84*fs, top=mega.offsetTop;
+  let rects=[]; try{const rg=document.createRange(); rg.selectNodeContents(mega); rects=[...rg.getClientRects()].filter(r=>r.width>4);}catch(e){}
+  if(!rects.length){hero.x=4.9;hero.y=-1.2;return;}
+  const boxes=rects.map((r,i)=>({l:r.left,r:r.right,t:top+i*lh,b:top+(i+1)*lh}));
+  const clear=(x,y)=>boxes.every(b=>Math.hypot(x-Math.max(b.l,Math.min(x,b.r)),y-Math.max(b.t,Math.min(y,b.b)))>=R);
+  let cx=innerWidth/2+3.4*ppu, cy=innerHeight/2;
+  for(let i=0;i<400&&!clear(cx,cy);i++){ if(cx<innerWidth-.3*R){cx+=2.4;cy+=1.9;} else cy+=3; }
+  cy=Math.min(cy,innerHeight-.3*R);
+  hero.x=(cx-innerWidth/2)/ppu; hero.y=-(cy-innerHeight/2)/ppu;
+}
+function size(){r.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); calcHero();}
+addEventListener('load',calcHero); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(calcHero);
+addEventListener('resize',size); size();
+function draw(){
+  const busy=document.body.classList.contains('busy'); t+=busy?.035:.01;
+  const p=Math.min(scrollY/innerHeight,3), wide=innerWidth>900, L=THREE.MathUtils.lerp;
+  $('#gl').style.opacity=Math.max(.1,1-p*.85)*(wide?1:.45);
+  g.position.x=L(g.position.x,wide?(p<1?hero.x:4.8):0,.06); g.position.y=L(g.position.y,wide?hero.y*Math.max(0,1-p):2.4,.06);
+  g.scale.setScalar(L(g.scale.x,1-Math.min(p,1)*.3,.06));
+  g.rotation.y=L(g.rotation.y,mx*.9+scrollY*.0012,.05); g.rotation.x=L(g.rotation.x,.25+my*.4,.05);
+  core.rotation.y=t*.5; core.rotation.x=t*.3; wire.rotation.y=-t*.35; ring.rotation.z=t*.2;
+  orb.forEach(o=>{const a=o.a+t*o.s*.5; o.m.position.set(Math.cos(a)*o.rad,Math.sin(a*o.k+o.a)*1.1,Math.sin(a)*o.rad); o.m.rotation.y=t*2; o.m.rotation.x=t;
+    const q=o.ln.geometry.attributes.position; q.array.set([0,0,0,o.m.position.x,o.m.position.y,o.m.position.z]); q.needsUpdate=true;});
+  amb.position.x=L(amb.position.x,-mx*.7,.04); amb.position.y=L(amb.position.y,my*.5,.04);
+  net.rotation.y=Math.sin(t*.25)*.35; net.rotation.x=Math.cos(t*.2)*.15;
+  wf.forEach((m,i)=>{m.rotation.x=t*(.25+i*.08); m.rotation.y=t*(.3-i*.05);});
+  r.render(sc,cam);
+}
+if(reduce){draw();addEventListener('resize',draw);}else(function loop(){requestAnimationFrame(loop);draw();})();
+})();
+
+</script>
+</body>
+</html>

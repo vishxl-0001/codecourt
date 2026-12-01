@@ -1,0 +1,351 @@
+[
+ {
+  "id": "CWE-89",
+  "title": "SQL Injection",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "sql query execute select insert concatenation format cursor sqlite database",
+  "text": "Building SQL by concatenating or formatting user input lets attackers change the query. Use parameterized queries / bound parameters or an ORM. OWASP A03:2021 Injection."
+ },
+ {
+  "id": "CWE-78",
+  "title": "OS Command Injection",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "os.system subprocess shell popen exec command ping",
+  "text": "Passing user input to a shell (os.system, subprocess with shell=True) allows arbitrary commands. Use subprocess with an argument list, shell=False, and validate input against an allow-list. OWASP A03:2021."
+ },
+ {
+  "id": "CWE-79",
+  "title": "Cross-site Scripting (XSS)",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "html innerHTML template render escape response script javascript",
+  "text": "Untrusted data written into HTML without context-aware escaping lets attackers run scripts in other users' browsers. Use auto-escaping templates and avoid innerHTML. OWASP A03:2021."
+ },
+ {
+  "id": "CWE-22",
+  "title": "Path Traversal",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "open file path filename read directory send_file join ../",
+  "text": "A user-controlled filename joined to a base directory can escape it with '../'. Normalize with basename or resolve the path and check it stays inside the base directory."
+ },
+ {
+  "id": "CWE-502",
+  "title": "Deserialization of Untrusted Data",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "pickle loads yaml.load marshal deserialize unserialize objectinputstream",
+  "text": "pickle, marshal and yaml.load can execute code while loading attacker data. Use JSON or yaml.safe_load, and never unpickle untrusted input. OWASP A08:2021."
+ },
+ {
+  "id": "CWE-798",
+  "title": "Hard-coded Credentials",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "password secret api_key token credential key hardcoded sk-live bearer",
+  "text": "Secrets in source code leak through repositories and builds. Load them from environment variables or a secrets manager, and rotate any exposed secret. OWASP A07:2021."
+ },
+ {
+  "id": "CWE-327",
+  "title": "Use of a Broken or Risky Cryptographic Algorithm",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "md5 sha1 des rc4 hashlib hash password encrypt crypto",
+  "text": "MD5, SHA-1, DES and RC4 are weak. Use SHA-256 or better for integrity, and a slow password hash (bcrypt, scrypt, argon2) for passwords. OWASP A02:2021."
+ },
+ {
+  "id": "CWE-330",
+  "title": "Insufficiently Random Values",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "random randint token session secret generate password",
+  "text": "The random module is predictable. For tokens, keys and passwords use the secrets module (Python) or a cryptographically secure generator."
+ },
+ {
+  "id": "CWE-95",
+  "title": "Eval Injection",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "eval exec compile input expression dynamic code",
+  "text": "eval and exec run attacker-supplied code. Use ast.literal_eval for literals or a purpose-built parser; never evaluate user input."
+ },
+ {
+  "id": "CWE-611",
+  "title": "XML External Entity (XXE)",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "xml parser etree lxml entity dtd parse",
+  "text": "XML parsers that resolve external entities can read local files or make network requests. Disable DTD and external entity resolution, or use defusedxml."
+ },
+ {
+  "id": "CWE-918",
+  "title": "Server-Side Request Forgery (SSRF)",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "requests.get urlopen fetch url http redirect proxy request",
+  "text": "Fetching a user-supplied URL lets attackers reach internal services. Validate against an allow-list of hosts and block private address ranges. OWASP A10:2021."
+ },
+ {
+  "id": "CWE-352",
+  "title": "Cross-Site Request Forgery (CSRF)",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "csrf form post cookie session state-changing request token",
+  "text": "State-changing requests authenticated only by cookies can be forged by other sites. Use anti-CSRF tokens and SameSite cookies."
+ },
+ {
+  "id": "CWE-862",
+  "title": "Missing Authorization",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "authorization permission role admin access user id route endpoint",
+  "text": "Endpoints that do not check whether the caller may access the object allow privilege escalation and IDOR. Enforce authorization on every request, server-side. OWASP A01:2021 Broken Access Control."
+ },
+ {
+  "id": "CWE-20",
+  "title": "Improper Input Validation",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "input validate request parameter user length type range sanitize",
+  "text": "Unvalidated input causes many vulnerabilities. Validate type, length, range and format at trust boundaries using allow-lists."
+ },
+ {
+  "id": "CWE-295",
+  "title": "Improper Certificate Validation",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "verify=False ssl tls certificate https requests insecure",
+  "text": "Disabling certificate verification (for example verify=False) allows man-in-the-middle attacks. Keep verification on and fix the trust store instead."
+ },
+ {
+  "id": "CWE-120",
+  "title": "Buffer Copy without Checking Size (C/C++)",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "strcpy strcat sprintf gets memcpy buffer overflow char array",
+  "text": "strcpy, strcat, sprintf and gets can overflow buffers. Use bounded functions (snprintf, strncpy with termination, fgets) and check lengths.",
+  "langs": [
+   "c",
+   "cpp"
+  ]
+ },
+ {
+  "id": "CWE-190",
+  "title": "Integer Overflow (C/C++)",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "int overflow size malloc multiply unsigned arithmetic allocation",
+  "text": "Arithmetic that overflows can lead to small allocations and buffer overruns. Check bounds before multiplying or adding sizes.",
+  "langs": [
+   "c",
+   "cpp"
+  ]
+ },
+ {
+  "id": "CWE-416",
+  "title": "Use After Free (C/C++)",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "free delete pointer dangling use after malloc",
+  "text": "Using memory after it is freed gives undefined behavior and exploits. Set pointers to NULL after free, prefer smart pointers and RAII.",
+  "langs": [
+   "c",
+   "cpp"
+  ]
+ },
+ {
+  "id": "CWE-476",
+  "title": "NULL Pointer Dereference",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "null pointer dereference malloc return check none",
+  "text": "Dereferencing a pointer or object that may be NULL/None crashes the program. Check return values of allocation and lookup functions before use."
+ },
+ {
+  "id": "CWE-1333",
+  "title": "Inefficient Regular Expression (ReDoS)",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "regex regexp re.compile pattern backtracking nested quantifier",
+  "text": "Regular expressions with nested quantifiers can take exponential time on crafted input. Avoid nested repetition and bound input length."
+ },
+ {
+  "id": "OWASP-A06",
+  "title": "Vulnerable and Outdated Components",
+  "roles": [
+   "Security"
+  ],
+  "keywords": "dependency requirements package version library outdated cve",
+  "text": "Known-vulnerable libraries are a common attack path. Pin versions, scan dependencies (for example with OSV) and update promptly. OWASP A06:2021."
+ },
+ {
+  "id": "PERF-set",
+  "title": "List membership tests inside loops",
+  "roles": [
+   "Performance"
+  ],
+  "keywords": "in list append loop seen membership contains duplicate",
+  "text": "'x in some_list' is O(n); inside a loop it makes the code O(n squared). Use a set or dict for membership tests."
+ },
+ {
+  "id": "PERF-concat",
+  "title": "String concatenation in loops",
+  "roles": [
+   "Performance"
+  ],
+  "keywords": "string concat += loop join build",
+  "text": "Repeated string concatenation in a loop copies the string each time. Collect parts in a list and join once."
+ },
+ {
+  "id": "PERF-n1",
+  "title": "N+1 database queries",
+  "roles": [
+   "Performance"
+  ],
+  "keywords": "query loop database orm select fetch each row n+1",
+  "text": "Running one query per item in a loop multiplies round trips. Fetch related data in one query (JOIN, IN clause, eager loading)."
+ },
+ {
+  "id": "PERF-repeat",
+  "title": "Repeated computation",
+  "roles": [
+   "Performance"
+  ],
+  "keywords": "repeat compute cache memoize loop recalculate len sorted",
+  "text": "Recomputing the same value inside a loop wastes time. Hoist it out of the loop or cache the result (functools.lru_cache)."
+ },
+ {
+  "id": "PERF-nested",
+  "title": "Nested loops over the same data",
+  "roles": [
+   "Performance"
+  ],
+  "keywords": "nested loop for for quadratic complexity",
+  "text": "Two nested loops over the same collection are O(n squared). Consider a dict/set lookup, sorting, or a single pass."
+ },
+ {
+  "id": "PERF-blocking",
+  "title": "Blocking I/O in async code",
+  "roles": [
+   "Performance"
+  ],
+  "keywords": "async await requests sleep blocking io event loop",
+  "text": "Blocking calls inside async functions stall the event loop. Use async libraries or run blocking work in an executor."
+ },
+ {
+  "id": "Q-naming",
+  "title": "Meaningful names (PEP 8)",
+  "roles": [
+   "Readability",
+   "JuniorDev"
+  ],
+  "keywords": "name variable function single letter d x f r naming unclear",
+  "text": "Names such as f, d, x or r hide intent. Use descriptive snake_case names for functions and variables (PEP 8)."
+ },
+ {
+  "id": "Q-size",
+  "title": "Small, single-purpose functions",
+  "roles": [
+   "Readability",
+   "JuniorDev"
+  ],
+  "keywords": "function long complex responsibility refactor nested branches",
+  "text": "Long functions that do several things are hard to read and test. Split them so each function has one clear purpose."
+ },
+ {
+  "id": "Q-magic",
+  "title": "Magic numbers",
+  "roles": [
+   "Readability",
+   "JuniorDev"
+  ],
+  "keywords": "magic number constant literal threshold",
+  "text": "Unexplained literals make code hard to understand. Give them named constants."
+ },
+ {
+  "id": "Q-mutdef",
+  "title": "Mutable default arguments (Python)",
+  "roles": [
+   "Readability",
+   "JuniorDev",
+   "Performance"
+  ],
+  "keywords": "def default argument list dict [] {} mutable shared",
+  "text": "A default value such as [] is created once and shared across calls, causing surprising state. Default to None and create the object inside the function."
+ },
+ {
+  "id": "Q-except",
+  "title": "Bare except and swallowed errors",
+  "roles": [
+   "Readability",
+   "JuniorDev",
+   "Security"
+  ],
+  "keywords": "except pass bare exception handling swallow try",
+  "text": "'except:' with pass hides every error, including unrelated bugs. Catch specific exceptions and handle or log them."
+ },
+ {
+  "id": "Q-with",
+  "title": "Context managers for resources",
+  "roles": [
+   "Readability",
+   "JuniorDev"
+  ],
+  "keywords": "open close file with resource leak connection",
+  "text": "Files and connections opened without 'with' may not be closed on errors. Use context managers."
+ },
+ {
+  "id": "Q-offbyone",
+  "title": "Off-by-one errors",
+  "roles": [
+   "Readability",
+   "JuniorDev",
+   "JuniorDev"
+  ],
+  "keywords": "range len index loop boundary off-by-one start 1",
+  "text": "Loops that start at 1 or stop at len-1 by mistake skip elements. Check boundaries with small examples, including empty input."
+ },
+ {
+  "id": "Q-zero",
+  "title": "Edge cases: empty input and division by zero",
+  "roles": [
+   "Readability",
+   "JuniorDev",
+   "JuniorDev"
+  ],
+  "keywords": "division zero empty list average len divide mean",
+  "text": "Dividing by len(items) fails for empty input, and max/min with a fixed starting value fails for negative numbers. Handle empty and extreme inputs explicitly."
+ },
+ {
+  "id": "Q-dup",
+  "title": "Duplicated code",
+  "roles": [
+   "Readability",
+   "JuniorDev"
+  ],
+  "keywords": "duplicate copy paste repeated code dry",
+  "text": "Copy-pasted blocks drift apart and multiply bugs. Extract shared logic into a function."
+ }
+]

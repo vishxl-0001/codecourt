@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CodeCourt · Results</title>
+<style>
+:root{--bg:#e9e9ea;--ink:#141414;--mute:#6c6c71;--line:#d2d2d6;--acc:#e8541e;--ok:#1f7a4d;--bad:#c0262d;--warn:#b36200;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);padding:34px 40px 110px;max-width:1180px;margin:0 auto}
+a{color:var(--ink)}h1{font-size:clamp(40px,6vw,76px);letter-spacing:-.045em;line-height:.98;margin-top:16px}.sub{color:var(--mute);margin-top:12px;max-width:760px;font-size:16px}
+section{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 30px;margin-top:22px}
+h2{font-size:24px;letter-spacing:-.025em;margin-bottom:4px}h2 small{display:block;font-size:13px;color:var(--mute);font-weight:400;letter-spacing:0;margin-top:3px}h3{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:22px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:20px}.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px}.tile b{display:block;font-size:28px;letter-spacing:-.03em}.tile span{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.hero{background:var(--ink);color:#fff;border:0}.hero h2{color:#fff;font-size:clamp(22px,3vw,34px);line-height:1.2}.hero p{color:#c9c9ce;margin-top:10px;max-width:860px}.hero b{color:#fff}.hero .cl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.hero .cl span{border:1px solid #55555b;border-radius:999px;padding:5px 14px;font-size:13px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}.gloss div{background:#f6f6f7;border-radius:14px;padding:14px 16px;font-size:13.5px}.gloss b{display:block;margin-bottom:3px}
+details>summary{cursor:pointer;font-weight:700;padding:4px 0}
+.tabs{display:flex;gap:6px;margin:14px 0}.tabs button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 18px;cursor:pointer}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.brow{display:grid;grid-template-columns:230px 1fr 130px;gap:14px;align-items:center;margin:9px 0}.brow .nm{font-size:14px;font-weight:600}.brow .nm small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.track{height:30px;background:#f1f1f3;border-radius:9px;position:relative;overflow:hidden}.fill{height:100%;border-radius:9px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}.brow .v{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}.brow .v small{font-weight:400;font-size:11.5px;color:var(--mute);display:block}
+.stack{display:flex;height:34px;border-radius:9px;overflow:hidden;background:#f1f1f3}.stack i{display:block;height:100%;width:0;transition:width 1s;cursor:pointer;min-width:0}.stack i:hover{filter:brightness(1.12)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:12.5px}.legend button{font:inherit;font-size:12.5px;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:6px}.legend button:hover,.legend button.on{background:#f1f1f3}.legend em{width:11px;height:11px;border-radius:3px;display:inline-block}
+.ex{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}.ex pre{background:#141414;color:#d9d9de;border-radius:12px;padding:10px 12px;font:12px/1.55 var(--mono);overflow:auto;margin-top:4px}.ex pre b{color:#ff9a6b;display:inline}.ex small{color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:12px}.card{border:1px solid var(--line);border-radius:18px;padding:16px 18px}.card h4{font-size:15px;margin-bottom:8px}.mini{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.mini .t{height:8px;border-radius:5px;background:#f1f1f3;overflow:hidden}.mini .t i{display:block;height:100%;background:var(--ok);width:0;transition:width 1s}.mini b{text-align:right}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);padding:8px 12px;border-bottom:1px solid var(--line)}td{padding:9px 12px;border-bottom:1px solid #f0f0f2}td.best{font-weight:800;color:var(--ok)}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;border:1px solid var(--line)}.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.no{color:var(--bad);border-color:var(--bad)}.pill.mid{color:var(--warn);border-color:var(--warn)}
+.warnbox{background:#fff3d6;border:1px solid #e6c26a;border-radius:14px;padding:12px 18px;margin-top:18px;font-size:14px;color:#5c3d00}.warnbox b{color:#3d2800}
+.verd{border-left:4px solid var(--ink);background:#f6f6f7;border-radius:0 12px 12px 0;padding:11px 16px;margin:10px 0;font-size:14px}.note{font-size:12.5px;color:var(--mute);margin-top:10px;max-width:900px}.empty{padding:26px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+@media(max-width:900px){body{padding:22px 14px}.tiles{grid-template-columns:repeat(2,1fr)}.brow{grid-template-columns:1fr}}
+</style></head><body>
+<a href="/">← CodeCourt</a> &nbsp;·&nbsp; <a href="/lab">Lab</a>
+<h1>Results</h1>
+<p class="sub">Every number on this page was measured on code with known bugs. Nothing is estimated. If a section is empty, run the matching step in the Lab.</p>
+<div class="tiles" id="tiles"></div>
+<div id="warn"></div>
+<section class="hero" id="hero"></section>
+
+<section><details><summary>New to these numbers? Read this first (1 minute)</summary>
+<div class="gloss">
+<div><b>Recall: “how many bugs did it find?”</b>The code has 10 known bugs and the system finds 8: recall is 80%. This is the number that drops when bugs are missed.</div>
+<div><b>Precision: “how many alarms were real?”</b>The system raises 10 alarms and 8 are real bugs: precision is 80%. Low precision means developers waste time on false alarms.</div>
+<div><b>F1: one score for both</b>The balance of precision and recall. A system that says nothing has great precision and zero recall; F1 punishes that.</div>
+<div><b>False-alarm rate</b>Perfectly clean code is reviewed too. This is how often the system still reports a problem. Lower is better.</div>
+<div><b>Fix pass rate</b>Finding a bug is not fixing it. The fixed code is run against tests in a sandbox. Tests that could not run are never counted as passes.</div>
+<div><b>“95% range”</b>With limited samples a result can be luck. If the range for a difference includes zero, treat the difference as not proven.</div>
+</div></details></section>
+
+<section><h2>1 · Finding bugs<small>Same code, same model, different systems.</small></h2><div id="detect"></div></section>
+<section><h2>2 · Where do missed bugs go?<small>Every known bug is either found or lost somewhere. Click a colour to see real examples.</small></h2><div id="why"></div></section>
+<section><h2>3 · Do the fixes work?<small>The system writes corrected code; the code is then tested.</small></h2><div id="fix"></div></section>
+<section><h2>4 · Moderator head-to-head<small>Three moderators judge identical agent findings that a person has labelled.</small></h2><div id="mod"></div></section>
+<section><h2>5 · By bug type<small>Share of known bugs found, per kind of bug. Darker green is better.</small></h2><div id="types"></div></section>
+<section><h2>6 · Are the differences real?<small>Resampling the same test samples 300 times gives a 95% range for each difference in F1.</small></h2><div id="paired"></div></section>
+<p class="note">Method: bugs come from a generated dataset with exact line labels; a finding counts when a critical or warning issue lies within 2 lines of a labelled bug. Variants of a bug differ in naming, so a large sample shows consistency, not a wider range of bug types.</p>
+
+<script>
+const $=s=>document.querySelector(s), el=(t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!==undefined)e.textContent=x; return e;};
+const pct=x=>x==null?'–':(100*x).toFixed(1)+'%', P0=x=>x==null?'–':Math.round(100*x)+'%';
+const NAME={baseline:['Single model','one model, one pass'],court_r0:['CodeCourt, no debate',''],court_r1:['CodeCourt, full Phase 2','appeal + gap check'],court_r2:['CodeCourt, 2 rounds',''],court_r1_basic:['CodeCourt, Phase 2 basic','no appeal / gap check'],court_r1_modv1:['CodeCourt, Phase 1 moderator','original'],court_r1_noenf:['CodeCourt, evidence rule off','ablation'],court_r1_norag:['CodeCourt, no knowledge base',''],court_r1_ft:['CodeCourt, fine-tuned','']};
+const COL={baseline:'#8c8c93',court_r1:'#e8541e',court_r1_basic:'#f0a37e',court_r1_modv1:'#4b4b8f',court_r1_noenf:'#1f7a4d',court_r0:'#b9b9c0',court_r2:'#c0262d'};
+const nm=k=>(NAME[k]||[k,''])[0]; const col=k=>COL[k]||'#6c6c71';
+const CAUSE={found:['Found','#1f7a4d'],agents_missed:['No agent reported it','#8c8c93'],evidence_downgrade:['Accepted, then downgraded for missing evidence','#b36200'],moderator_uncertain:['Moderator unsure','#e0b341'],moderator_rejected:['Moderator rejected it','#c0262d'],moderator_dropped:['Agents saw it, moderator dropped it','#4b4b8f'],wrong_level_or_line:['Accepted but only a suggestion / wrong line','#8f6fd0'],baseline_missed:['Single model missed it','#8c8c93']};
+async function api(p){const r=await fetch(p,{headers:localStorage.cc_key?{'X-API-Key':localStorage.cc_key}:{}}); if(!r.ok)throw new Error('HTTP '+r.status); return r.json();}
+const empty=t=>{const d=el('div','empty'); d.innerHTML=t; return d;};
+let S, metric='recall';
+function bars(box,rows,fmt,max){ /* rows: [system,value,sub] */ box.innerHTML=''; rows.forEach(([k,v,sub])=>{const r=el('div','brow'),n=el('div','nm',nm(k)); n.append(el('small','',(NAME[k]||[0,''])[1])); const t=el('div','track'),f=el('div','fill'); f.style.background=col(k); t.append(f); const val=el('div','v',fmt(v)); if(sub)val.append(el('small','',sub)); r.append(n,t,val); box.append(r); requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.width=Math.max(1,100*(v||0)/(max||1))+'%'));});}
+function hero(){
+  const b=S.systems.find(x=>x.system==='baseline'), c=S.systems.find(x=>x.system==='court_r1')||S.systems.find(x=>x.system.startsWith('court')); const h=$('#hero'); h.innerHTML='';
+  if(!c){h.append(el('h2','','No results yet.'),el('p','','Open the Lab, create the dataset and run the benchmark. This page then explains the outcome in plain language.')); return;}
+  const pr=S.paired.find(p=>p.a==='baseline'&&p.b===c.system), real=pr&&(pr.ci[0]>0||pr.ci[1]<0);
+  h.append(el('h2','',b?`${nm(c.system)} found ${pct(c.recall)} of the known bugs; the single model found ${pct(b.recall)}.`:`${nm(c.system)} found ${pct(c.recall)} of the known bugs.`));
+  const p=el('p'); p.innerHTML=`Of its alarms, <b>${pct(c.precision)}</b> were real bugs (precision) and it raised a false alarm on <b>${pct(c.false_alarm)}</b> of clean files. Measured on <b>${c.samples}</b> samples.`+(b?` The single model: precision <b>${pct(b.precision)}</b>, false alarms <b>${pct(b.false_alarm)}</b>.`:'')+(pr?(real?` The F1 difference is <b>statistically reliable</b>.`:` The F1 difference is <b>not yet proven</b> (95% range ${pr.ci[0].toFixed(2)} to ${pr.ci[1].toFixed(2)}): more samples are needed.`):''); h.append(p);
+  const cl=el('div','cl'); const co=S.corrections[c.system]; if(co&&co.correction_success_rate!=null)cl.append(el('span','',`Fixes that really worked: ${P0(co.correction_success_rate)}`)); cl.append(el('span','',`Average ${c.avg_seconds?c.avg_seconds.toFixed(0)+' s':'–'} per review`)); h.append(cl);
+}
+function detect(){
+  const box=$('#detect'); if(!S.systems.length){box.append(empty('No benchmark runs yet. In the <a href="/lab">Lab</a> press “Use this preset”, then Start.')); return;}
+  const tabs=el('div','tabs'); [['recall','Bugs found (recall)'],['precision','Alarms that were real (precision)'],['f1','Overall (F1)'],['false_alarm','False alarms on clean code (lower is better)']].forEach(([k,l])=>{const b=el('button',k===metric?'on':'',l); b.onclick=()=>{metric=k; box.innerHTML=''; detect();}; tabs.append(b);}); box.append(tabs);
+  const rows=el('div'); box.append(rows); const vals=S.systems.map(s=>[s.system,s[metric],(s.samples>=10&&s.ci&&s.ci[metric])?`95% range ${P0(s.ci[metric][0])} to ${P0(s.ci[metric][1])}`:`only ${s.samples} sample${s.samples===1?'':'s'}: not meaningful`]);
+  bars(rows,vals,metric==='f1'?(v=>(v==null?'–':v.toFixed(2))):pct,1);
+  const ok=vals.filter(v=>v[1]!=null); if(ok.length>1){const best=ok.reduce((a,b)=>((metric==='false_alarm')?(b[1]<a[1]):(b[1]>a[1]))?b:a); box.append(el('div','verd',`Best on this measure: ${nm(best[0])} (${metric==='f1'?best[1].toFixed(2):pct(best[1])}).`));}
+}
+async function why(){
+  const box=$('#why'), rc=Object.entries(S.recall_causes||{}); if(!rc.length){box.append(empty('Recorded for every review run after this update.')); return;}
+  const keys=Object.keys(CAUSE).filter(k=>rc.some(([,c])=>c[k])); const rows=el('div'); box.append(rows);
+  rc.forEach(([sy,c])=>{const t=Object.values(c).reduce((a,b)=>a+b,0), r=el('div','brow'),n=el('div','nm',nm(sy)); n.append(el('small','',t+' labelled bugs')); const st=el('div','stack'); keys.forEach(k=>{if(!c[k])return; const i=el('i'); i.style.background=CAUSE[k][1]; i.title=CAUSE[k][0]+': '+c[k]+' ('+P0(c[k]/t)+')'; i.onclick=()=>examples(sy,k); st.append(i); requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=(100*c[k]/t)+'%'));}); r.append(n,st,el('div','v',P0((c.found||0)/t))); r.lastChild.append(el('small','','found')); rows.append(r);});
+  const lg=el('div','legend'); keys.forEach(k=>{const b=el('button'); b.append(Object.assign(el('em'),{style:'background:'+CAUSE[k][1]}),document.createTextNode(CAUSE[k][0])); b.onclick=()=>{const sy=(rc.find(([,c])=>c[k])||[])[0]; if(sy)examples(sy,k);}; lg.append(b);}); box.append(lg,el('div','ex')); box.lastChild.id='exbox';
+  box.append(el('p','note','Read this to see where recall is lost. “No agent reported it” cannot be fixed by a moderator. “Downgraded for missing evidence” is the price of the evidence safeguard; compare with the “evidence rule off” row. “Moderator rejected” is a judgement error.'));
+}
+async function examples(sy,k){const b=$('#exbox'); b.innerHTML=''; b.append(el('div','note','Loading real examples…')); try{const r=await api('/api/benchmark/misses?system='+encodeURIComponent(sy)+'&cause='+k+'&limit=6'); b.innerHTML=''; if(!r.length){b.append(el('div','note','No examples.')); return;}
+  r.forEach(e=>{const d=el('div'); d.append(el('b','',nm(sy)+' · '+CAUSE[k][0]),el('small','',' · bug type “'+e.bug_type+'” at line '+e.line)); const p=el('pre'); e.snippet.forEach((ln,i)=>{const n=e.start+i; const l=el('div'); l.textContent=String(n).padStart(3)+'  '+ln; if(n===e.line)l.style.cssText='background:#3a2218;color:#ffb089;display:block'; p.append(l);}); d.append(p); b.append(d);});}catch(x){b.innerHTML='<div class="note">Could not load examples.</div>';}}
+function fix(){
+  const box=$('#fix'), cs=Object.entries(S.corrections||{}); if(!cs.length){box.append(empty('Appears after benchmark runs on buggy samples.')); return;} const g=el('div','cards'); box.append(g);
+  cs.forEach(([k,c])=>{const d=el('div','card'); d.append(el('h4','',nm(k))); [['Code still valid (syntax)',c.syntax_pass_rate,''],['Unit tests passed',c.unit_test_pass_rate,c.tests_ran+' ran'],['Known bug really removed',c.bug_removal_rate,''],['Fixed, with proof',c.correction_success_rate,c.success_applicable+' judged']].forEach(([l,v,s])=>{const m=el('div','mini'); const t=el('div'); t.append(el('div','',l),Object.assign(el('div','t'),{})); t.lastChild.append(Object.assign(el('i'),{})); const b=el('b','',P0(v)); m.append(t,b); if(s)t.firstChild.append(el('small','',' ('+s+')')); d.append(m); requestAnimationFrame(()=>requestAnimationFrame(()=>t.lastChild.firstChild.style.width=(100*(v||0))+'%'));}); g.append(d);});
+  box.append(el('p','note','Unit tests exist for some bug types only. Tests that could not run are shown as “skipped” and never counted as passes. “Fixed, with proof” needs no failed check and at least one bug-specific check (tests or known-bug pattern) that truly passed.'));
+}
+function mod(){
+  const box=$('#mod'), me=S.moderator_eval; if(!me){box.append(empty('Run “Moderator comparison” in the <a href="/lab">Lab</a> (step 3).')); return;}
+  const V=me.versions, ks=Object.keys(V), L={v1:'Phase 1',v2basic:'Phase 2 basic',v2:'Phase 2 full',v2_basic:'Phase 2 basic'};
+  const defs=[['Real bugs accepted','finding_acceptance_accuracy'],['False alarms rejected','fp_rejection_accuracy'],['Duplicates shown once','duplicate_handling'],['Disagreements settled correctly','conflict_resolution_accuracy'],['Fixes passing tests',null]];
+  const val=(k,key)=>key?V[k][key]:V[k].correction.unit_test_pass_rate; const rows=defs.map(([l,key])=>{const vs=ks.map(k=>val(k,key)); const best=Math.max(...vs.filter(x=>x!=null)); return [l].concat(vs.map(x=>({v:x,best:x!=null&&x===best&&ks.length>1})));});
+  const t=el('table'),h=el('tr'); ['Measure'].concat(ks.map(k=>L[k]||k)).forEach(x=>h.append(el('th','',x))); t.append(h); rows.forEach(r=>{const tr=el('tr'); tr.append(el('td','',r[0])); r.slice(1).forEach(c=>{const td=el('td',c.best?'best':'',P0(c.v)); tr.append(td);}); t.append(tr);}); box.append(t);
+  const w=ks.map(k=>rows.filter(r=>r[1+ks.indexOf(k)].best).length); const top=ks[w.indexOf(Math.max(...w))]; box.append(el('div','verd',`${L[top]||top} leads on ${Math.max(...w)} of ${rows.length} measures. ${me.n_cases} cases and ${me.n_findings} findings: small, so a gap of one case is not significant.`));
+  const v2=V.v2||V.v2basic; if(v2&&v2.evidence_downgrades!=null)box.append(el('p','note',`Safeguards at work: ${v2.evidence_downgrades} finding(s) lacked checkable evidence and were downgraded; ${v2.missing_decisions_auto_filled} had no decision and were marked uncertain. Model: ${me.model}.`));
+}
+function types(){
+  const box=$('#types'), rt=S.recall_by_type||{}, sys=S.systems.map(s=>s.system); if(!Object.keys(rt).length){box.append(empty('No per-type results yet.')); return;}
+  const t=el('table'),h=el('tr'); h.append(el('th','','Bug type')); sys.forEach(s=>h.append(el('th','',nm(s)))); t.append(h);
+  Object.keys(rt).sort().forEach(b=>{const tr=el('tr'); tr.append(el('td','',b)); sys.forEach(s=>{const v=rt[b][s],td=el('td','',P0(v)); if(v!=null)td.style.background=`rgba(31,122,77,${.08+.5*v})`; tr.append(td);}); t.append(tr);}); box.append(t);
+}
+function paired(){
+  const box=$('#paired'); if(!S.paired.length){box.append(empty('Needs at least 5 samples reviewed by both systems.')); return;}
+  S.paired.forEach(p=>{const real=p.ci[0]>0||p.ci[1]<0, up=p.diff>0, d=el('div','verd'); d.innerHTML=`<b>${nm(p.a)} → ${nm(p.b)}</b>: F1 ${up?'+':''}${p.diff.toFixed(3)} on ${p.n} samples (95% range ${p.ci[0].toFixed(3)} to ${p.ci[1].toFixed(3)}). `; const pill=el('span','pill '+(real?(up?'ok':'no'):'mid'),real?(up?'reliably better':'reliably worse'):'not proven'); d.append(pill); d.style.borderLeftColor=real?(up?'#1f7a4d':'#c0262d'):'#b36200'; box.append(d);});
+}
+api('/api/benchmark/summary').then(s=>{S=s; const d=s.dataset;
+  const tl=$('#tiles'); [['Samples',d.samples],['Buggy',d.buggy],['Clean',d.clean],['Labelled bugs',d.bugs],['Samples reviewed',s.reviewed_samples]].forEach(([l,v])=>{const t=el('div','tile'); t.append(el('b','',v),el('span','',l)); tl.append(t);});
+  const mn=S.systems.length?Math.min(...S.systems.map(x=>x.samples)):0, mx=S.systems.length?Math.max(...S.systems.map(x=>x.samples)):0;
+  if(S.systems.length&&(mn<30||mx!==mn)){const w=el('div','warnbox'); w.innerHTML=(mn<30?`<b>Too few samples to trust these numbers.</b> The smallest system has only ${mn} reviewed sample${mn===1?'':'s'}; a result such as “100%” may mean “1 out of 1”. Aim for at least 30, ideally 100 or more, per system. `:'')+(mx!==mn?`<b>The systems are not on the same samples yet</b> (${mn} to ${mx} each), so the bars are not comparable until the benchmark finishes.`:''); $('#warn').append(w);}
+  hero(); detect(); why(); fix(); mod(); types(); paired();
+}).catch(e=>{$('#hero').append(el('h2','','Could not load results'),el('p','',String(e)));});
+</script></body></html>

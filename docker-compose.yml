@@ -1,0 +1,12 @@
+# Run:  cp .env.example .env   (fill in keys)   then   docker compose up --build
+# NOTE: the app container does NOT get the Docker socket, so unit-test sandboxing is off (unit tests are reported as skipped; fixes show "partially verified").
+# To enable sandboxed tests run the app on the host (python main.py) with Docker installed, or use a dedicated, separately secured runner.
+services:
+  codecourt:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    volumes: ["codecourt-data:/data"]
+    restart: unless-stopped
+volumes:
+  codecourt-data:

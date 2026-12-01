@@ -1,0 +1,55 @@
+[
+  {
+    "id": "vulnerable_app",
+    "language": "python",
+    "code": "import sqlite3, pickle, os\n\nAPI_KEY = \"sk-live-91ab77c0de\"\n\ndef get_user(name):\n    conn = sqlite3.connect(\"app.db\")\n    q = \"SELECT * FROM users WHERE name = '\" + name + \"'\"\n    return conn.execute(q).fetchall()\n\ndef load_session(blob):\n    return pickle.loads(blob)\n\ndef f(d, x):\n    r = []\n    for i in d:\n        for j in d:\n            if i == j and i not in r:\n                r.append(i * x)\n    return r\n\ndef run(cmd):\n    os.system(\"ping \" + cmd)\n",
+    "bugs": [
+      {
+        "line": 3,
+        "type": "hardcoded_secret"
+      },
+      {
+        "line": 7,
+        "type": "sql_injection"
+      },
+      {
+        "line": 11,
+        "type": "insecure_deserialization"
+      },
+      {
+        "line": 16,
+        "type": "quadratic_loop"
+      },
+      {
+        "line": 22,
+        "type": "command_injection"
+      }
+    ]
+  },
+  {
+    "id": "path_traversal",
+    "language": "python",
+    "code": "from flask import Flask, request, send_file\napp = Flask(__name__)\n\n@app.route(\"/download\")\ndef download():\n    name = request.args.get(\"file\")\n    return send_file(\"/var/data/\" + name)\n",
+    "bugs": [
+      {
+        "line": 7,
+        "type": "path_traversal"
+      }
+    ]
+  },
+  {
+    "id": "logic_bugs",
+    "language": "python",
+    "code": "def average(nums):\n    total = 0\n    for i in range(1, len(nums)):\n        total += nums[i]\n    return total / len(nums)\n\ndef find_max(nums):\n    best = 0\n    for n in nums:\n        if n > best:\n            best = n\n    return best\n",
+    "bugs": [
+      {
+        "line": 3,
+        "type": "off_by_one"
+      },
+      {
+        "line": 8,
+        "type": "wrong_initial_value"
+      }
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+*.db
+models/
+finetune/
+results.json
+.DS_Store
+.pytest_cache/
